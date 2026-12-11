@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FAQ &amp; Troubleshooting: Install Warnings, MCP 401, Model Errors | buffTerm Docs</title>
+  <meta name="description" content="buffTerm FAQ: Windows SmartScreen and macOS “damaged” fixes, keychain prompt, SSH auth failures and changed host fingerprints, model API 401/429, MCP 401 and busy ports, denied uploads and data retention." />
+  <link rel="canonical" href="https://buffterm.com/en/docs/faq/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/faq/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/faq/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/faq/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="FAQ &amp; Troubleshooting" />
+  <meta property="og:description" content="Common issues with installation, connections, AI setup, MCP and data privacy." />
+  <meta property="og:url" content="https://buffterm.com/en/docs/faq/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "FAQ & Troubleshooting",
+        "description": "buffTerm installation, connection, AI, MCP and privacy FAQ.",
+        "url": "https://buffterm.com/en/docs/faq/",
+        "inLanguage": "en",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Docs", "item": "https://buffterm.com/en/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "FAQ", "item": "https://buffterm.com/en/docs/faq/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Windows shows a SmartScreen warning during install. What should I do?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The installer is not code-signed yet, so the SmartScreen prompt is expected. Choose “More info” → “Run anyway”. Make sure the installer comes from the official GitHub Releases." }
+          },
+          {
+            "@type": "Question",
+            "name": "macOS says the app is damaged. How do I fix it?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Right-click the app → “Open” → “Open” first. If it still reports damage, run xattr -d com.apple.quarantine /Applications/buffTerm.app in Terminal and open it again. This is expected for an un-notarized app and does not mean the file was tampered with." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can the AI see my SSH passwords or API keys?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. SSH passwords, key passphrases and API keys are AES-256-GCM encrypted on your machine and never enter the model context. Command output is also filtered for AK/SK, keys and passwords and truncated before being sent. AI conversations and inspection content are sent to the model provider you configure." }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does my MCP client get a 401?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Token mismatch. Copy the latest token from the MCP panel in buffTerm and update the client config. Rotating the token invalidates the old one immediately, so every client must be updated." }
+          },
+          {
+            "@type": "Question",
+            "name": "Which port does the MCP server use?",
+            "acceptedAnswer": { "@type": "Answer", "text": "It listens on 127.0.0.1:48123 by default; if the port is busy a random one is used — trust the URL shown in the UI. The server binds to loopback only and is never exposed to the network." }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do MCP calls hang in confirm mode?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Calls that need approval raise a dialog inside the buffTerm window and wait up to 10 minutes; no response is treated as denied. Make sure buffTerm is running and its window is reachable." }
+          },
+          {
+            "@type": "Question",
+            "name": "SSH reports that the host fingerprint changed. What now?",
+            "acceptedAnswer": { "@type": "Answer", "text": "A changed fingerprint usually means a reinstall or a new IP, but could indicate a man-in-the-middle. Verify the server's identity through a trusted channel such as the cloud console first; once confirmed, clear the old fingerprint on the host record and accept the new one." }
+          },
+          {
+            "@type": "Question",
+            "name": "Model test connection fails with 401 / 429 or times out.",
+            "acceptedAnswer": { "@type": "Answer", "text": "401 usually means a wrong API key or an unsupported model; 429 means rate limiting or insufficient balance; timeouts are usually network or proxy issues. Check the Base URL, key and model name. A local Ollama endpoint is typically http://127.0.0.1:11434/v1." }
+          },
+          {
+            "@type": "Question",
+            "name": "The AI replies with text but never calls tools.",
+            "acceptedAnswer": { "@type": "Answer", "text": "Some models are weak at tool calling. Switch to a model with reliable tool support (e.g., DeepSeek, Qwen, Kimi) or explicitly ask it to “run commands to get real data instead of guessing”." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Linux supported? Does uninstalling delete my data?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Official installers are macOS and Windows only; there is no official Linux build yet. The uninstall wizard explains what “delete app data” does: choosing it removes local config, encrypted credentials, audit logs and inspection data permanently." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/en/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="Main navigation">
+        <a href="/en/#features">Features</a>
+        <a href="/en/docs/" class="current">Docs</a>
+        <a href="/en/#changelog">Changelog</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/docs/faq/" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">Getting started</p>
+      <nav aria-label="Docs navigation">
+        <a href="/en/docs/">Docs home</a>
+        <a href="/en/docs/ssh-quickstart/">SSH quick start</a>
+        <a href="/en/docs/ai-agent/">AI Agent</a>
+      </nav>
+      <p class="side-title">Core features</p>
+      <nav aria-label="Core feature docs">
+        <a href="/en/docs/mcp-server/">MCP server</a>
+        <a href="/en/docs/terminal-guard/">Command guard</a>
+        <a href="/en/docs/inspection/">AI inspection</a>
+      </nav>
+      <p class="side-title">Reference</p>
+      <nav aria-label="Reference docs">
+        <a href="/en/docs/security/">Security &amp; privacy</a>
+        <a href="/en/docs/faq/" class="active" aria-current="page">FAQ</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/en/docs/">Docs</a><span class="sep">/</span><span>FAQ</span>
+      </nav>
+      <h1>FAQ &amp; Troubleshooting</h1>
+      <p class="lede">Common questions by topic. Didn't find your answer? Open an issue on <a class="link" href="https://github.com/shaguocgl/buff-term/issues" target="_blank" rel="noopener">GitHub Issues</a> with your app version and OS details.</p>
+      <p class="meta"><span>Applies to: v1.5.x</span><span>Updated 2026-12-11</span></p>
+
+      <h2>Install &amp; first launch</h2>
+      <h3>Windows shows a SmartScreen warning during install. What should I do?</h3>
+      <p>The installer is not code-signed yet, so the SmartScreen prompt is expected. Choose “More info” → “Run anyway”. Make sure the installer comes from the official GitHub Releases.</p>
+      <h3>macOS says the app is damaged. How do I fix it?</h3>
+      <p>Right-click the app → “Open” → “Open” first. If it still reports damage, run this and open it again:</p>
+      <div class="code-block"><button class="copy" type="button"></button><pre><code>xattr -d com.apple.quarantine /Applications/buffTerm.app</code></pre></div>
+      <p>This is expected for an un-notarized app and does not mean the file was tampered with.</p>
+      <h3>A keychain prompt appears on first launch?</h3>
+      <p>Normal. The app needs the master encryption key stored in the system keychain, and macOS asks you to confirm once. Choose “Allow”.</p>
+      <h3>Is Linux supported?</h3>
+      <p>Official installers are macOS (Universal DMG) and Windows (NSIS EXE) only; there is no official Linux build yet.</p>
+
+      <h2>SSH connections &amp; auth</h2>
+      <h3>The host fingerprint changed — now what?</h3>
+      <p>A changed fingerprint usually means a reinstall or a new IP, but could indicate a man-in-the-middle. Verify the server's identity through a trusted channel such as the cloud console first; once confirmed, clear the old fingerprint on the host record and accept the new one.</p>
+      <h3>Password is correct but authentication fails?</h3>
+      <p>Check in order: username and port; whether the server allows password auth (<code>PasswordAuthentication no</code>); whether keyboard-interactive fallback is available. RSA keys negotiate SHA-2 signatures automatically on older servers — no manual configuration needed.</p>
+      <h3>How do passphrase-protected keys work?</h3>
+      <p>Pick the key file and enter the passphrase. It is used only for local decryption and never sent to the server or the model. With ssh-agent, the system's already-loaded key is reused instead.</p>
+
+      <h2>AI setup &amp; usage</h2>
+      <h3>Can the AI see my SSH passwords or API keys?</h3>
+      <p>No. SSH passwords, key passphrases and API keys are AES-256-GCM encrypted on your machine and never enter the model context. Command output is also filtered for AK/SK, keys and passwords and truncated before being sent. AI conversations and inspection content are sent to the model provider you configure.</p>
+      <h3>Model test connection fails with 401 / 429 or times out.</h3>
+      <p>401 usually means a wrong API key or an unsupported model; 429 means rate limiting or insufficient balance; timeouts are usually network or proxy issues. Check the Base URL, key and model name. A local Ollama endpoint is typically <code>http://127.0.0.1:11434/v1</code>.</p>
+      <h3>The AI replies with text but never calls tools.</h3>
+      <p>Some models are weak at tool calling. Switch to a model with reliable tool support (e.g., DeepSeek, Qwen, Kimi) or explicitly ask it to “run commands to get real data instead of guessing”.</p>
+      <h3>Context overflow errors?</h3>
+      <p>The app compresses history against the model's configured context window, and retries once with a 50%-window send-view when the provider reports overflow. If it happens often, shrink each task, or set <code>context_window</code> to match the model's real window.</p>
+
+      <h2>MCP service</h2>
+      <h3>Why does my client get a 401?</h3>
+      <p>Token mismatch. Copy the latest token from the MCP panel and update the client config. Rotating the token invalidates the old one immediately, so every client must be updated.</p>
+      <h3>Which port does it use? Can I change it?</h3>
+      <p>It listens on <code>127.0.0.1:48123</code> by default; if the port is busy a random one is used — trust the URL shown in the UI. The server binds to loopback only and is never exposed to the network.</p>
+      <h3>Why do MCP calls hang in confirm mode?</h3>
+      <p>Calls that need approval raise a dialog inside the buffTerm window and wait up to 10 minutes; no response is treated as denied. Make sure buffTerm is running and its window is reachable.</p>
+      <h3>“Not authorized for the MCP service”, or uploads/downloads are denied?</h3>
+      <p>Unticked hosts are refused; read-only mode forbids all transfers; existing targets require explicit <code>overwrite=true</code>; paths like <code>.ssh</code>, <code>.aws</code> and <code>.gnupg</code> are always rejected.</p>
+
+      <h2>Data &amp; logs</h2>
+      <h3>Where is my data stored? Does uninstalling delete it?</h3>
+      <p>Config, encrypted credentials, audit logs, inspection reports and metric history live on your machine. The uninstall wizard explains what “delete app data” does — choosing it removes these local files permanently.</p>
+      <h3>Can I clear the audit log?</h3>
+      <p>Yes — the audit panel offers a clear action with a second confirmation; it cannot be undone, so export or screenshot anything you need first.</p>
+      <h3>How do I report a problem?</h3>
+      <p>Runtime logs are written to <code>buffterm.log</code> in the app's log directory. Include the app version, OS version and relevant log excerpts — and scrub sensitive environment details first.</p>
+
+      <nav class="pager" aria-label="Previous / next">
+        <a href="/en/docs/security/">
+          <span class="dir">← Previous</span>
+          <span class="name">Security &amp; privacy</span>
+        </a>
+        <a class="next" href="/en/docs/">
+          <span class="dir">Back to</span>
+          <span class="name">Docs home</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/en/">Website</a>
+        <a href="/docs/faq/" hreflang="zh-CN" lang="zh-CN">中文文档</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

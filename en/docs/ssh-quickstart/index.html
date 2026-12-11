@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SSH Quick Start: Install, Connect and Transfer Files | buffTerm Docs</title>
+  <meta name="description" content="Get started with the buffTerm SSH client: install from GitHub Releases, add a host with password, private key or ssh-agent, verify the SHA-256 host fingerprint, use tabs, SFTP and the built-in file editor." />
+  <link rel="canonical" href="https://buffterm.com/en/docs/ssh-quickstart/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/ssh-quickstart/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/ssh-quickstart/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/ssh-quickstart/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="SSH Quick Start: Install, Connect and Transfer Files" />
+  <meta property="og:description" content="Install buffTerm, connect your first server, and learn fingerprints, tabs, SFTP and the built-in editor." />
+  <meta property="og:url" content="https://buffterm.com/en/docs/ssh-quickstart/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "SSH Quick Start: Install, Connect and Transfer Files",
+        "description": "Installing buffTerm, managing hosts, authentication methods, SHA-256 fingerprint verification, tabs, SFTP and the built-in editor.",
+        "url": "https://buffterm.com/en/docs/ssh-quickstart/",
+        "inLanguage": "en",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Docs", "item": "https://buffterm.com/en/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "SSH quick start", "item": "https://buffterm.com/en/docs/ssh-quickstart/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/en/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="Main navigation">
+        <a href="/en/#features">Features</a>
+        <a href="/en/docs/" class="current">Docs</a>
+        <a href="/en/#changelog">Changelog</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/docs/ssh-quickstart/" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">Getting started</p>
+      <nav aria-label="Docs navigation">
+        <a href="/en/docs/">Docs home</a>
+        <a href="/en/docs/ssh-quickstart/" class="active" aria-current="page">SSH quick start</a>
+        <a href="/en/docs/ai-agent/">AI Agent</a>
+      </nav>
+      <p class="side-title">Core features</p>
+      <nav aria-label="Core feature docs">
+        <a href="/en/docs/mcp-server/">MCP server</a>
+        <a href="/en/docs/terminal-guard/">Command guard</a>
+        <a href="/en/docs/inspection/">AI inspection</a>
+      </nav>
+      <p class="side-title">Reference</p>
+      <nav aria-label="Reference docs">
+        <a href="/en/docs/security/">Security &amp; privacy</a>
+        <a href="/en/docs/faq/">FAQ</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/en/docs/">Docs</a><span class="sep">/</span><span>SSH quick start</span>
+      </nav>
+      <h1>SSH Quick Start</h1>
+      <p class="lede">From download to your first server, then moving files over SFTP — about 5 minutes.</p>
+      <p class="meta"><span>Applies to: v1.5.x</span><span>Platforms: macOS · Windows</span><span>Updated 2026-12-11</span></p>
+
+      <h2>1. Install buffTerm</h2>
+      <p>Download the latest installer from <a class="link" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>:</p>
+      <ul>
+        <li><b>macOS</b>: <code>.dmg</code> (Universal — Apple Silicon and Intel);</li>
+        <li><b>Windows</b>: <code>.exe</code> (NSIS installer).</li>
+      </ul>
+      <p>The installers are not code-signed or notarized yet, so the OS will warn you on first launch:</p>
+      <ul>
+        <li><b>Windows</b>: in the SmartScreen dialog choose “More info” → “Run anyway”.</li>
+        <li><b>macOS</b>: right-click the app → “Open” → “Open”. If macOS says the app is damaged, run
+          <code>xattr -d com.apple.quarantine /Applications/buffTerm.app</code> in Terminal and open it again.</li>
+      </ul>
+      <div class="callout">
+        <b>Note:</b> the warning is expected for an unsigned app and does not mean the file was tampered with. On first run macOS may also ask for keychain access once — that is the normal mechanism for reading the credential encryption master key.
+      </div>
+
+      <h2>2. Add your first host</h2>
+      <ol class="steps">
+        <li>Open buffTerm and click “New host” in the host list.</li>
+        <li>Enter the <b>address</b> (IP or domain), <b>port</b> (default 22) and <b>username</b>.</li>
+        <li>Pick an authentication method (below), save, and connect.</li>
+      </ol>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Good for</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Password</td><td>Temporary and test servers</td><td>Stored locally with AES-256-GCM; never uploaded anywhere</td></tr>
+          <tr><td>Private key</td><td>Production, CI-style keys</td><td>Plain or passphrase-protected OpenSSH keys; RSA keys negotiate SHA-2 signatures automatically</td></tr>
+          <tr><td>ssh-agent</td><td>macOS / Linux workstations</td><td>Reuses keys already loaded in the system agent; the key never enters the app</td></tr>
+          <tr><td>keyboard-interactive</td><td>Managed servers</td><td>Fallback after password auth, answers the server's prompts</td></tr>
+        </tbody>
+      </table>
+      <div class="callout tip">
+        <b>Key passphrases:</b> a private-key passphrase is only used to decrypt the key locally. It is never sent to the server or into the AI model context.
+      </div>
+
+      <h2>3. First connection: verify the host fingerprint</h2>
+      <p>buffTerm enforces strict host key checking (known_hosts semantics):</p>
+      <ul>
+        <li><b>First connection</b>: a dialog shows the server's <b>SHA-256 fingerprint</b>. Verify it against what your provider gives you before continuing.</li>
+        <li><b>Fingerprint changed</b>: the connection is rejected and both old and new fingerprints are shown — this usually means a reinstall or a new IP, but could indicate a man-in-the-middle. Clear the old fingerprint on the host record only after you have confirmed the new one.</li>
+      </ul>
+      <div class="callout warn">
+        <b>Do not skip this step.</b> If you cannot verify the fingerprint, confirm the server's identity through another trusted channel (cloud console, VNC) first.
+      </div>
+
+      <h2>4. Tabs</h2>
+      <ul>
+        <li>Each tab is an independent SSH session, so you can work across several hosts in parallel;</li>
+        <li>A clean <code>exit</code> ends the session without auto-reconnect;</li>
+        <li>Dropped connections are marked as disconnected; enable auto-reconnect per host if you want retries.</li>
+      </ul>
+      <p>The interactive terminal speaks SSH at the protocol level (no system <code>ssh</code> binary) and shares the connection pool with AI, MCP, monitoring, inspection and SFTP — concurrent channels don't block each other.</p>
+
+      <h2>5. SFTP transfers</h2>
+      <p>Open the file panel for a host and work with the remote tree like a local file manager:</p>
+      <ul>
+        <li><b>Upload / download</b> with progress and cancel; conflicting files are bundled into a single overwrite confirmation;</li>
+        <li><b>Batch upload</b>: up to 3 concurrent transfers with individual progress and one-click cancel-all;</li>
+        <li><b>Folder upload</b>: recreates the directory hierarchy remotely and uploads in batches; one confirmation for the whole tree, shared progress, a failed file does not abort the rest;</li>
+        <li><b>Safety</b>: symlinks in the upload tree that resolve into sensitive paths (like <code>.ssh</code>) are rejected.</li>
+      </ul>
+
+      <h2>6. Built-in file editor</h2>
+      <p>Double-click a file row (or use the inline edit button) to open it in a tab with syntax highlighting; <code>Ctrl/Cmd + S</code> saves. Worth knowing:</p>
+      <ul>
+        <li>Saves use “temp file in the same directory + rename” for atomic replacement, preserving file permissions;</li>
+        <li>mtime is checked before writing so you never clobber someone else's fresh edit;</li>
+        <li>Writing through a symlink targets the real file instead of replacing the link;</li>
+        <li>2 MiB per-file limit; binary and non-UTF-8 files are refused;</li>
+        <li>Sensitive paths — <code>~/.ssh</code>, <code>/etc/sudoers</code>, <code>/etc/shadow</code>, cron, systemd units, login shell startup files — require a second confirmation, and every save is written to the audit log.</li>
+      </ul>
+
+      <h2>7. Next steps</h2>
+      <ul>
+        <li>Let AI operate your servers: see <a class="link" href="/en/docs/ai-agent/">AI Agent setup &amp; usage</a>;</li>
+        <li>Hand servers to Claude / Cursor: see <a class="link" href="/en/docs/mcp-server/">MCP server integration</a>;</li>
+        <li>Intercept dangerous commands before Enter: see <a class="link" href="/en/docs/terminal-guard/">Command guard</a> (off by default — enable it in the sidebar under Terminal guard).</li>
+      </ul>
+
+      <nav class="pager" aria-label="Previous / next">
+        <a href="/en/docs/">
+          <span class="dir">← Previous</span>
+          <span class="name">Docs home</span>
+        </a>
+        <a class="next" href="/en/docs/ai-agent/">
+          <span class="dir">Next →</span>
+          <span class="name">AI Agent setup &amp; usage</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/en/">Website</a>
+        <a href="/docs/ssh-quickstart/" hreflang="zh-CN" lang="zh-CN">中文文档</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Inspection &amp; One-Click Remediation | buffTerm Docs</title>
+  <meta name="description" content="buffTerm AI inspection: read-only whitelisted baseline collection, bilingual Markdown reports including trojan and crypto-miner checks, confirmed remediation steps with edit and retry, email and chat-bot notifications." />
+  <link rel="canonical" href="https://buffterm.com/en/docs/inspection/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/inspection/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/inspection/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/inspection/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="AI Inspection &amp; One-Click Remediation" />
+  <meta property="og:description" content="Read-only baseline collection, AI reports, confirmed remediation and notifications." />
+  <meta property="og:url" content="https://buffterm.com/en/docs/inspection/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "AI Inspection & One-Click Remediation",
+        "description": "buffTerm AI inspection, report contents, remediation flow and notification setup.",
+        "url": "https://buffterm.com/en/docs/inspection/",
+        "inLanguage": "en",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Docs", "item": "https://buffterm.com/en/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "AI inspection", "item": "https://buffterm.com/en/docs/inspection/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/en/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="Main navigation">
+        <a href="/en/#features">Features</a>
+        <a href="/en/docs/" class="current">Docs</a>
+        <a href="/en/#changelog">Changelog</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/docs/inspection/" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">Getting started</p>
+      <nav aria-label="Docs navigation">
+        <a href="/en/docs/">Docs home</a>
+        <a href="/en/docs/ssh-quickstart/">SSH quick start</a>
+        <a href="/en/docs/ai-agent/">AI Agent</a>
+      </nav>
+      <p class="side-title">Core features</p>
+      <nav aria-label="Core feature docs">
+        <a href="/en/docs/mcp-server/">MCP server</a>
+        <a href="/en/docs/terminal-guard/">Command guard</a>
+        <a href="/en/docs/inspection/" class="active" aria-current="page">AI inspection</a>
+      </nav>
+      <p class="side-title">Reference</p>
+      <nav aria-label="Reference docs">
+        <a href="/en/docs/security/">Security &amp; privacy</a>
+        <a href="/en/docs/faq/">FAQ</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/en/docs/">Docs</a><span class="sep">/</span><span>AI inspection</span>
+      </nav>
+      <h1>AI Inspection &amp; One-Click Remediation</h1>
+      <p class="lede">Give a server a health check: read-only baseline collection → an AI-written report → you approve remediation steps → they run and get audited. No inspection scripts to maintain.</p>
+      <p class="meta"><span>Applies to: v1.5.x</span><span>Collection: read-only allow-list</span><span>Updated 2026-12-11</span></p>
+
+      <h2>1. How an inspection runs</h2>
+      <ul>
+        <li><b>Read-only collection</b>: commands come from a built-in, minimal, dynamically-built read-only allow-list; anything outside it is refused. An inspection never modifies the server;</li>
+        <li><b>AI analysis</b>: the collected data goes to your configured model provider and comes back as a Markdown report, in the UI language (English / Chinese);</li>
+        <li><b>Archived locally</b>: reports are kept on your machine for later comparison; inspection and remediation are fully audited.</li>
+      </ul>
+
+      <h2>2. Run one</h2>
+      <ol class="steps">
+        <li>Connect to the target host (see <a class="link" href="/en/docs/ssh-quickstart/">SSH quick start</a>) and make sure a model provider is configured (see <a class="link" href="/en/docs/ai-agent/">AI Agent</a>);</li>
+        <li>Open the inspection panel, pick the host and start;</li>
+        <li>Review the report. On a new server, keep the first report as your baseline and compare against it later.</li>
+      </ol>
+      <div class="callout tip">
+        <b>Custom inspection requirements:</b> open “Requirements” in the inspection panel to record long-lived preferences for this host — for example “skip software updates”, “focus on Docker containers and suspicious outbound connections”, or “ignore executables under /tmp”. Once saved, every future inspection of this host follows them; edit or clear them any time.
+      </div>
+
+      <h2>3. What the report covers</h2>
+      <ul>
+        <li>System and resources: CPU, memory, disk, load and top processes;</li>
+        <li>Services and logs: failed units, abnormal service states, key log clues;</li>
+        <li>Security baseline: accounts and permissions, SSH config, scheduled tasks and other common risky settings;</li>
+        <li><b>Trojan / crypto-miner checks</b>: suspicious processes, unusual connections and common compromise indicators;</li>
+        <li>A severity-ranked issue list with suggested actions.</li>
+      </ul>
+      <div class="callout tip">
+        <b>For the AI and for you:</b> remediation steps reference the report directly. Treat reports as “before/after X-rays” — run one when a machine is onboarded and around major upgrades.
+      </div>
+
+      <h2>4. One-click remediation</h2>
+      <p>After the report, the AI can draft remediation steps based on the issue list; nothing runs until <b>you approve each step</b>:</p>
+      <ul>
+        <li>Steps are shown before execution: command, impact and expected result;</li>
+        <li><b>Editable</b>: tweak a command before running it;</li>
+        <li><b>Retryable</b>: re-run a failed step alone instead of the whole batch;</li>
+        <li><b>Audited</b>: every executed step is logged (source: remediation), with optional email notification of results.</li>
+      </ul>
+      <div class="callout warn">
+        <b>Remediation changes real servers.</b> For service restarts, SSH config edits and firewall changes, test in staging first, avoid business peaks in production, and have a rollback plan.
+      </div>
+
+      <h2>5. Notifications</h2>
+      <p>Inspection notifications are opt-in: turn on “Notify” in the top-right corner of the inspection panel and each completed inspection is emailed to you — email is the only channel for inspections. When off, reports are archived without notifications.</p>
+      <ul>
+        <li><b>Email</b>: SMTP (works with common providers; the password is encrypted at rest). Set up SMTP and recipients under notification settings first.</li>
+        <li><b>Chat bots</b>: DingTalk, WeCom, Feishu, Slack, Discord, Google Chat, Microsoft Teams and generic JSON webhooks are used for <b>smart-guard</b> event pushes; inspection reports are never sent to bots.</li>
+      </ul>
+
+      <h2>6. Inspection vs. monitoring vs. watch mode</h2>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>How</th><th>Best for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Monitoring panel</td><td>Background sampling while connected; live view (last 30 minutes kept)</td><td>Current state at a glance</td></tr>
+          <tr><td>AI inspection</td><td>Manual, full read-only checkup</td><td>Periodic checkups, before/after changes</td></tr>
+          <tr><td>Smart watch</td><td>Client-side 5-second sampling with threshold alerts + AI triage; or a systemd daemon on the server that pushes even when the desktop is offline</td><td>24/7 vigilance</td></tr>
+        </tbody>
+      </table>
+
+      <h2>7. Practical advice</h2>
+      <ul>
+        <li>Onboard new servers with an inspection the same day, so the baseline is clean before workloads land;</li>
+        <li>Run weekly, plus before and after major changes (kernel upgrades, SSH config edits, new services);</li>
+        <li>Confirm backups and rollback plans before remediation; for trojan/miner alerts, isolate traffic first;</li>
+        <li>Keep reports and audit logs together — during incident reviews they reconstruct “what state it was in, what changed”.</li>
+      </ul>
+
+      <nav class="pager" aria-label="Previous / next">
+        <a href="/en/docs/terminal-guard/">
+          <span class="dir">← Previous</span>
+          <span class="name">Command guard</span>
+        </a>
+        <a class="next" href="/en/docs/security/">
+          <span class="dir">Next →</span>
+          <span class="name">Security &amp; privacy</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/en/">Website</a>
+        <a href="/docs/inspection/" hreflang="zh-CN" lang="zh-CN">中文文档</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

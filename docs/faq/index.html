@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>常见问题与排障：安装拦截、MCP 401、模型报错 | buffTerm 文档</title>
+  <meta name="description" content="buffTerm 常见问题：Windows SmartScreen 与 macOS「已损坏」处理、钥匙串授权弹窗、SSH 认证失败与主机指纹变化、AI 模型 401/429、MCP 401 与端口占用、上传下载被拒绝等排障方法。" />
+  <link rel="canonical" href="https://buffterm.com/docs/faq/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/faq/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/faq/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/faq/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="常见问题与排障" />
+  <meta property="og:description" content="安装、连接、AI 配置、MCP 接入与数据隐私的常见问题处理。" />
+  <meta property="og:url" content="https://buffterm.com/docs/faq/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "常见问题与排障",
+        "description": "buffTerm 安装、连接、AI 配置、MCP 与数据隐私的常见问题。",
+        "url": "https://buffterm.com/docs/faq/",
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "文档", "item": "https://buffterm.com/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "常见问题", "item": "https://buffterm.com/docs/faq/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Windows 安装时出现 SmartScreen 拦截怎么办？",
+            "acceptedAnswer": { "@type": "Answer", "text": "安装包暂未做代码签名，SmartScreen 提示属预期行为。点击「更多信息」→「仍要运行」即可。请确认安装包来自官方 GitHub Releases。" }
+          },
+          {
+            "@type": "Question",
+            "name": "macOS 提示应用「已损坏」怎么办？",
+            "acceptedAnswer": { "@type": "Answer", "text": "先右键应用图标 →「打开」→「打开」。若仍提示已损坏，在终端执行 xattr -d com.apple.quarantine /Applications/buffTerm.app 后重新打开。这是未公证应用的预期行为，不代表文件被篡改。" }
+          },
+          {
+            "@type": "Question",
+            "name": "AI 会看到我的 SSH 密码或 API Key 吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "不会。SSH 密码、私钥口令与 API Key 使用 AES-256-GCM 加密存本机，不会进入模型上下文；命令输出在发送给模型前还会过滤 AK/SK、密钥、口令等敏感模式并截断超长内容。AI 对话与巡检内容本身会发送到你配置的模型平台。" }
+          },
+          {
+            "@type": "Question",
+            "name": "MCP 客户端返回 401 是什么原因？",
+            "acceptedAnswer": { "@type": "Answer", "text": "token 不匹配。请在 buffTerm 的 MCP 服务面板复制最新 token 并更新客户端配置；轮换 token 后旧 token 立即失效，所有客户端都需要同步更新。" }
+          },
+          {
+            "@type": "Question",
+            "name": "MCP 服务启动后端口是多少？",
+            "acceptedAnswer": { "@type": "Answer", "text": "默认监听 127.0.0.1:48123；端口被占用时自动改用随机端口，以界面显示的 URL 为准。服务只监听本机回环地址，不会暴露到公网。" }
+          },
+          {
+            "@type": "Question",
+            "name": "为什么管控模式下 MCP 调用一直卡住？",
+            "acceptedAnswer": { "@type": "Answer", "text": "管控模式需要审批的调用会在 buffTerm 窗口内弹窗，等待你点「批准 / 拒绝」，上限 10 分钟；未操作超时按拒绝处理。请确认 buffTerm 窗口在前台并查看审批弹窗。" }
+          },
+          {
+            "@type": "Question",
+            "name": "SSH 连接提示主机指纹变化怎么办？",
+            "acceptedAnswer": { "@type": "Answer", "text": "指纹变化通常意味着服务器重装或 IP 被重新分配，也可能存在中间人风险。请先通过云控制台等可信渠道核对服务器身份；确认无误后在主机记录中清除旧指纹，重新连接并确认新指纹。" }
+          },
+          {
+            "@type": "Question",
+            "name": "AI 配置测试连接报 401 / 429 或超时怎么办？",
+            "acceptedAnswer": { "@type": "Answer", "text": "401 一般是 API Key 错误或该平台不支持当前模型；429 是触发限流或余额不足；超时多为网络或代理问题。请核对 Base URL、Key 与模型名，Ollama 本地服务地址一般为 http://127.0.0.1:11434/v1。" }
+          },
+          {
+            "@type": "Question",
+            "name": "AI 不调用工具、只回复文字怎么办？",
+            "acceptedAnswer": { "@type": "Answer", "text": "部分模型对工具调用支持较弱。建议换用对工具调用更稳定的模型（如 DeepSeek、通义千问、Kimi 等），或明确要求「先执行命令获取真实数据，不要猜测」。" }
+          },
+          {
+            "@type": "Question",
+            "name": "支持 Linux 吗？卸载会删除数据吗？",
+            "acceptedAnswer": { "@type": "Answer", "text": "目前官方安装包为 macOS 与 Windows，尚未提供 Linux 官方安装包。卸载向导会说明「删除应用数据」的实际影响：选择删除会移除本机配置、加密凭据、审计与巡检数据，且不可恢复。" }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="主导航">
+        <a href="/#features">功能</a>
+        <a href="/docs/" class="current">文档</a>
+        <a href="/#changelog">更新日志</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/en/docs/faq/" hreflang="en" lang="en">EN</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">下载</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">入门</p>
+      <nav aria-label="文档导航">
+        <a href="/docs/">文档中心</a>
+        <a href="/docs/ssh-quickstart/">SSH 快速上手</a>
+        <a href="/docs/ai-agent/">AI Agent 使用</a>
+      </nav>
+      <p class="side-title">核心功能</p>
+      <nav aria-label="核心功能文档">
+        <a href="/docs/mcp-server/">MCP 服务器接入</a>
+        <a href="/docs/terminal-guard/">危险命令拦截</a>
+        <a href="/docs/inspection/">AI 巡检与整改</a>
+      </nav>
+      <p class="side-title">参考</p>
+      <nav aria-label="参考文档">
+        <a href="/docs/security/">安全与隐私</a>
+        <a href="/docs/faq/" class="active" aria-current="page">常见问题</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/docs/">文档</a><span class="sep">/</span><span>常见问题</span>
+      </nav>
+      <h1>常见问题与排障</h1>
+      <p class="lede">按主题整理的常见问题。没有找到答案？欢迎在 <a class="link" href="https://github.com/shaguocgl/buff-term/issues" target="_blank" rel="noopener">GitHub Issues</a> 提问，并附上应用版本与系统信息。</p>
+      <p class="meta"><span>适用版本：v1.5.x</span><span>更新于 2026-12-11</span></p>
+
+      <h2>安装与首次启动</h2>
+      <h3>Windows 安装时出现 SmartScreen 拦截怎么办？</h3>
+      <p>安装包暂未做代码签名，SmartScreen 提示属预期行为。点击「更多信息」→「仍要运行」即可。请确认安装包来自官方 GitHub Releases。</p>
+      <h3>macOS 提示应用「已损坏」怎么办？</h3>
+      <p>先右键应用图标 →「打开」→「打开」。若仍提示已损坏，在终端执行以下命令后重新打开：</p>
+      <div class="code-block"><button class="copy" type="button"></button><pre><code>xattr -d com.apple.quarantine /Applications/buffTerm.app</code></pre></div>
+      <p>这是未公证应用的预期行为，不代表文件被篡改。</p>
+      <h3>首次打开时弹出钥匙串授权提示？</h3>
+      <p>正常。应用需要从系统钥匙串读取凭据加密的主密钥，macOS 会要求你确认一次。选择「允许」即可，与账号安全无关。</p>
+      <h3>支持 Linux 吗？</h3>
+      <p>目前官方安装包为 macOS 与 Windows（Universal DMG / NSIS EXE），尚未提供 Linux 官方安装包。</p>
+
+      <h2>SSH 连接与认证</h2>
+      <h3>提示主机指纹变化怎么办？</h3>
+      <p>指纹变化通常意味着服务器重装或 IP 被重新分配，也可能存在中间人风险。请先通过云控制台等可信渠道核对服务器身份；确认无误后在主机记录中清除旧指纹，重新连接并确认新指纹。</p>
+      <h3>密码正确但认证失败？</h3>
+      <p>依次检查：用户名与端口是否正确；服务器是否只允许密钥登录（<code>PasswordAuthentication no</code>）；是否启用了 keyboard-interactive 回退。RSA 私钥在老服务器上会自动协商 SHA-2 签名，无需手动配置。</p>
+      <h3>带口令的私钥如何使用？</h3>
+      <p>直接选择该私钥文件并输入口令即可。口令只用于本地解密私钥，不会发往服务器，也不会进入 AI 上下文；使用 ssh-agent 时则复用系统已加载的密钥。</p>
+
+      <h2>AI 配置与使用</h2>
+      <h3>AI 会看到我的 SSH 密码或 API Key 吗？</h3>
+      <p>不会。SSH 密码、私钥口令与 API Key 使用 AES-256-GCM 加密存本机，不会进入模型上下文；命令输出在发送给模型前还会过滤 AK/SK、密钥、口令等敏感模式并截断超长内容。AI 对话与巡检内容本身会发送到你配置的模型平台。</p>
+      <h3>测试连接报 401 / 429 或超时？</h3>
+      <p>401 一般是 API Key 错误或平台不支持当前模型；429 是限流或余额不足；超时多为网络 / 代理问题。核对 Base URL、Key 与模型名；Ollama 本地服务地址一般为 <code>http://127.0.0.1:11434/v1</code>。</p>
+      <h3>AI 不调用工具、只回复文字？</h3>
+      <p>部分模型对工具调用支持较弱。建议换用工具调用更稳定的模型（如 DeepSeek、通义千问、Kimi 等），或在提问中明确要求「先执行命令获取真实数据，不要猜测」。</p>
+      <h3>提示上下文溢出？</h3>
+      <p>应用会按模型配置的上下文窗口自动压缩历史，并在平台返回溢出错误时按 50% 窗口重建发送视图重试一次。若频繁溢出，可减少单次任务规模，或调低模型配置里的 <code>context_window</code> 使其与实际一致。</p>
+
+      <h2>MCP 服务</h2>
+      <h3>客户端返回 401？</h3>
+      <p>token 不匹配。在 MCP 服务面板复制最新 token 并更新客户端配置；轮换 token 后旧 token 立即失效，所有客户端都需要同步更新。</p>
+      <h3>端口是多少？可以改吗？</h3>
+      <p>默认监听 <code>127.0.0.1:48123</code>；端口被占用时自动改用随机端口，以界面显示的 URL 为准。服务只监听本机回环地址，不会暴露到公网。</p>
+      <h3>管控模式下调用一直卡住？</h3>
+      <p>需要审批的调用会在 buffTerm 窗口内弹窗，等待上限 10 分钟，超时按拒绝处理。请确认 buffTerm 在运行且窗口在前台。</p>
+      <h3>提示「未授权给 MCP 服务」或上传下载被拒绝？</h3>
+      <p>主机未勾选会返回未授权；只读模式拒绝所有传输；目标文件已存在时需显式 <code>overwrite=true</code>；<code>.ssh</code>、<code>.aws</code>、<code>.gnupg</code> 等敏感路径始终拒绝。</p>
+
+      <h2>数据与日志</h2>
+      <h3>数据存在哪里？卸载会删除吗？</h3>
+      <p>配置、凭据（加密）、审计、巡检报告与历史指标都存在本机。卸载向导会说明「删除应用数据」的实际影响：选择删除会移除这些本机数据，且不可恢复。</p>
+      <h3>审计日志可以清空吗？</h3>
+      <p>可以。「操作审计」面板提供清空入口，有二次确认；清空后不可恢复，建议需要留档时先导出或截图。</p>
+      <h3>遇到异常怎么反馈？</h3>
+      <p>运行日志写入应用日志目录的 <code>buffterm.log</code>。反馈问题时附上应用版本、系统版本与相关日志片段，注意先清理日志中的敏感环境信息。</p>
+
+      <nav class="pager" aria-label="上一篇 / 下一篇">
+        <a href="/docs/security/">
+          <span class="dir">← 上一篇</span>
+          <span class="name">安全与隐私</span>
+        </a>
+        <a class="next" href="/docs/">
+          <span class="dir">回到</span>
+          <span class="name">文档中心</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/">官网</a>
+        <a href="/en/docs/faq/" hreflang="en" lang="en">English Docs</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

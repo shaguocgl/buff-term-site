@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 巡检与一键整改：只读体检 + 确认执行 | buffTerm 文档</title>
+  <meta name="description" content="buffTerm AI 巡检教程：只读命令白名单采集基线，生成含木马 / 挖矿风险的中英文 Markdown 报告；确认后自动执行整改步骤，支持编辑、失败重试、邮件通知与全程审计。" />
+  <link rel="canonical" href="https://buffterm.com/docs/inspection/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/inspection/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/inspection/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/inspection/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="AI 巡检与一键整改" />
+  <meta property="og:description" content="只读基线采集、AI 分析报告、确认式整改与通知分发。" />
+  <meta property="og:url" content="https://buffterm.com/docs/inspection/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "AI 巡检与一键整改：只读体检 + 确认执行",
+        "description": "buffTerm AI 巡检、报告内容、一键整改与通知配置使用指南。",
+        "url": "https://buffterm.com/docs/inspection/",
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "文档", "item": "https://buffterm.com/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "AI 巡检与整改", "item": "https://buffterm.com/docs/inspection/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="主导航">
+        <a href="/#features">功能</a>
+        <a href="/docs/" class="current">文档</a>
+        <a href="/#changelog">更新日志</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/en/docs/inspection/" hreflang="en" lang="en">EN</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">下载</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">入门</p>
+      <nav aria-label="文档导航">
+        <a href="/docs/">文档中心</a>
+        <a href="/docs/ssh-quickstart/">SSH 快速上手</a>
+        <a href="/docs/ai-agent/">AI Agent 使用</a>
+      </nav>
+      <p class="side-title">核心功能</p>
+      <nav aria-label="核心功能文档">
+        <a href="/docs/mcp-server/">MCP 服务器接入</a>
+        <a href="/docs/terminal-guard/">危险命令拦截</a>
+        <a href="/docs/inspection/" class="active" aria-current="page">AI 巡检与整改</a>
+      </nav>
+      <p class="side-title">参考</p>
+      <nav aria-label="参考文档">
+        <a href="/docs/security/">安全与隐私</a>
+        <a href="/docs/faq/">常见问题</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/docs/">文档</a><span class="sep">/</span><span>AI 巡检与整改</span>
+      </nav>
+      <h1>AI 巡检与一键整改</h1>
+      <p class="lede">给服务器做一次「体检」：只读采集基线 → AI 生成报告 → 你确认整改步骤 → 自动执行并留痕。整个过程不需要你手写任何巡检脚本。</p>
+      <p class="meta"><span>适用版本：v1.5.x</span><span>采集方式：只读白名单</span><span>更新于 2026-12-11</span></p>
+
+      <h2>1. 巡检是怎么跑的</h2>
+      <ul>
+        <li><b>只读采集</b>：巡检命令来自内置的只读白名单（动态生成、最小化），不在白名单内的命令一律拒绝，巡检过程不会修改服务器；</li>
+        <li><b>AI 分析</b>：采集结果交给已配置的模型平台分析，生成 Markdown 格式报告，语言随界面（中文 / 英文）；</li>
+        <li><b>报告归档</b>：报告保存在本机，可回看历史结果；巡检与整改过程都会写入操作审计。</li>
+      </ul>
+
+      <h2>2. 发起一次巡检</h2>
+      <ol class="steps">
+        <li>先连接目标主机（见 <a class="link" href="/docs/ssh-quickstart/">SSH 快速上手</a>），并确认 AI 平台已配置（见 <a class="link" href="/docs/ai-agent/">AI Agent 使用</a>）；</li>
+        <li>打开巡检面板，选择主机后发起巡检；</li>
+        <li>等待采集与生成完成，查看报告。首次体检建议留档作为基线，之后可以对比变化。</li>
+      </ol>
+      <div class="callout tip">
+        <b>自定义巡检要求：</b>在巡检面板点「巡检要求」，可以写下本主机长期有效的偏好，例如「不再检查软件更新」「重点关注 Docker 容器与异常外联」「忽略 /tmp 下的可执行文件」。保存后，本主机后续每次巡检都会遵循这些要求，随时可以修改或清空。
+      </div>
+
+      <h2>3. 报告里有什么</h2>
+      <ul>
+        <li>系统与资源概览：CPU、内存、磁盘、负载与 TOP 进程；</li>
+        <li>服务与日志：异常服务状态、失败单元、关键日志线索；</li>
+        <li>安全基线：账户与权限、SSH 配置、计划任务等常见风险项；</li>
+        <li><b>木马 / 挖矿风险检测</b>：可疑进程、异常连接与常见失陷特征；</li>
+        <li>按严重程度排序的问题清单与建议动作。</li>
+      </ul>
+      <div class="callout tip">
+        <b>报告是给 AI 看的，也是给你看的：</b>整改步骤直接引用报告结论；你也可以把报告当作变更前的「体检底片」，在新机器接入、大版本升级前后各跑一次。
+      </div>
+
+      <h2>4. 一键整改</h2>
+      <p>报告生成后，可以让 AI 基于问题清单生成整改步骤，然后<b>逐项确认后</b>执行：</p>
+      <ul>
+        <li>整改步骤先展示再执行：每步命令、影响范围与预期结果都可以先审阅；</li>
+        <li><b>可编辑</b>：不满意某一步可以直接修改命令再执行；</li>
+        <li><b>可重试</b>：失败的步骤单独重试，不需要整批重来；</li>
+        <li><b>全程留痕</b>：每个执行步骤写入审计，来源标记为整改，可按需配置邮件通知结果。</li>
+      </ul>
+      <div class="callout warn">
+        <b>执行前请确认：</b>整改同样会真实修改服务器。涉及重启服务、改 SSH 配置、调整防火墙的操作，建议先在测试环境验证，生产环境避开业务高峰，并确保有回滚预案。
+      </div>
+
+      <h2>5. 通知渠道</h2>
+      <p>巡检通知是可选开关：在巡检面板右上角打开「通知」后，每次巡检完成会通过<b>邮件</b>发送报告——巡检仅支持邮件渠道。关闭时报告只归档，不发送通知。</p>
+      <ul>
+        <li><b>邮件</b>：SMTP（支持常见邮箱服务，密码加密存储），需先在「通知配置」中填写 SMTP 与收件人；</li>
+        <li><b>群机器人</b>：钉钉、企业微信、飞书、Slack、Discord、Google Chat、Microsoft Teams 与通用 JSON Webhook，用于<b>智能值守</b>事件推送；巡检报告不会发往群机器人。</li>
+      </ul>
+
+      <h2>6. 巡检、值守与监控的区别</h2>
+      <table>
+        <thead>
+          <tr><th>能力</th><th>方式</th><th>适合</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>监控面板</td><td>连接后后台采集，面板实时展示（保留 30 分钟）</td><td>看当下状态</td></tr>
+          <tr><td>AI 巡检</td><td>手动发起的全量只读体检</td><td>定期体检、变更前后留档</td></tr>
+          <tr><td>智能值守</td><td>客户端每 5 秒采样阈值告警 + AI 快诊；或在服务器装 systemd 守护，离线也推送</td><td>7×24 实时守护</td></tr>
+        </tbody>
+      </table>
+
+      <h2>7. 实践建议</h2>
+      <ul>
+        <li>新服务器接入当天跑一次巡检，确认基线干净再上业务；</li>
+        <li>日常每周一次，重要变更（升级内核、改 SSH 配置、装新服务）前后各一次；</li>
+        <li>整改前确认备份与回滚方案；对「木马 / 挖矿」告警先隔离流量再处置；</li>
+        <li>把报告与审计一起留档，事故复盘时能还原「当时是什么状态、改了什么」。</li>
+      </ul>
+
+      <nav class="pager" aria-label="上一篇 / 下一篇">
+        <a href="/docs/terminal-guard/">
+          <span class="dir">← 上一篇</span>
+          <span class="name">危险命令拦截</span>
+        </a>
+        <a class="next" href="/docs/security/">
+          <span class="dir">下一篇 →</span>
+          <span class="name">安全与隐私</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/">官网</a>
+        <a href="/en/docs/inspection/" hreflang="en" lang="en">English Docs</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

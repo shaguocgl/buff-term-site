@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Agent Setup: Connect DeepSeek, OpenAI or Ollama | buffTerm Docs</title>
+  <meta name="description" content="Configure the buffTerm AI Agent with any OpenAI-compatible model (DeepSeek, Qwen, Kimi, OpenAI, local Ollama), understand the review-all / smart / allow-all approval levels, tool calls, approvals and context budgeting." />
+  <link rel="canonical" href="https://buffterm.com/en/docs/ai-agent/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/ai-agent/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/ai-agent/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/ai-agent/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="AI Agent Setup: Connect DeepSeek, OpenAI or Ollama" />
+  <meta property="og:description" content="Configure a model, operate servers in natural language, and control every step with three approval levels." />
+  <meta property="og:url" content="https://buffterm.com/en/docs/ai-agent/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "AI Agent Setup: Connect DeepSeek, OpenAI or Ollama",
+        "description": "Model configuration, approval levels, tool set and approval flow in the buffTerm AI Agent.",
+        "url": "https://buffterm.com/en/docs/ai-agent/",
+        "inLanguage": "en",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Docs", "item": "https://buffterm.com/en/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "AI Agent", "item": "https://buffterm.com/en/docs/ai-agent/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/en/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="Main navigation">
+        <a href="/en/#features">Features</a>
+        <a href="/en/docs/" class="current">Docs</a>
+        <a href="/en/#changelog">Changelog</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/docs/ai-agent/" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">Getting started</p>
+      <nav aria-label="Docs navigation">
+        <a href="/en/docs/">Docs home</a>
+        <a href="/en/docs/ssh-quickstart/">SSH quick start</a>
+        <a href="/en/docs/ai-agent/" class="active" aria-current="page">AI Agent</a>
+      </nav>
+      <p class="side-title">Core features</p>
+      <nav aria-label="Core feature docs">
+        <a href="/en/docs/mcp-server/">MCP server</a>
+        <a href="/en/docs/terminal-guard/">Command guard</a>
+        <a href="/en/docs/inspection/">AI inspection</a>
+      </nav>
+      <p class="side-title">Reference</p>
+      <nav aria-label="Reference docs">
+        <a href="/en/docs/security/">Security &amp; privacy</a>
+        <a href="/en/docs/faq/">FAQ</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/en/docs/">Docs</a><span class="sep">/</span><span>AI Agent</span>
+      </nav>
+      <h1>AI Agent Setup &amp; Usage</h1>
+      <p class="lede">The AI Agent is buffTerm's built-in orchestration engine: describe a goal, and it calls SSH tools to get there — every step gated by your security policy. This guide covers model setup, approval levels and day-to-day usage.</p>
+      <p class="meta"><span>Applies to: v1.5.x</span><span>Protocol: OpenAI-compatible</span><span>Updated 2026-12-11</span></p>
+
+      <h2>1. Configure a model provider</h2>
+      <p>buffTerm does not lock you into a vendor — it only needs an API compatible with the <b>OpenAI chat/completions protocol</b>. The AI settings panel ships presets (two default models each, fully editable):</p>
+      <table>
+        <thead>
+          <tr><th>Provider</th><th>Base URL (example)</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>DeepSeek</td><td><code>https://api.deepseek.com</code></td><td>Great cost/performance and reliable tool calling</td></tr>
+          <tr><td>OpenAI</td><td><code>https://api.openai.com/v1</code></td><td>Strong general capability</td></tr>
+          <tr><td>Qwen (Alibaba)</td><td>DashScope compatible endpoint</td><td>Fast from mainland China</td></tr>
+          <tr><td>Kimi (Moonshot)</td><td>Moonshot platform endpoint</td><td>Long-context workloads</td></tr>
+          <tr><td>Ollama</td><td><code>http://127.0.0.1:11434/v1</code></td><td>Local inference; data never leaves your network</td></tr>
+        </tbody>
+      </table>
+      <p>Each provider needs a <b>name</b>, <b>Base URL</b> and <b>API key</b>. Use “Test connection” before saving — it sends a single non-streaming <code>max_tokens: 1</code> request and shows errors like 401 / 429 right away.</p>
+      <ul>
+        <li><b>Multiple models</b>: one provider can hold several models; the active one takes effect immediately, even mid-conversation;</li>
+        <li><b>Context window</b>: per-model <code>context_window</code> (default 128k) drives the context budget and usage bar;</li>
+        <li><b>Key storage</b>: API keys are encrypted into the local SQLite database with the master key in the OS keychain — never uploaded, never sent into AI conversations.</li>
+      </ul>
+
+      <h2>2. Your first conversation</h2>
+      <ol class="steps">
+        <li>Connect a host first (see <a class="link" href="/en/docs/ssh-quickstart/">SSH quick start</a>); AI sessions are per-host.</li>
+        <li>Open the AI panel for that host and describe a goal instead of a command, e.g.:
+          <ul>
+            <li>“Find out what's eating disk space — don't delete anything.”</li>
+            <li>“Which process is listening on port 8080? Just check, don't kill it.”</li>
+            <li>“Load has spiked in the last two hours. Use the history to figure out why.”</li>
+            <li>“Install nginx and reverse-proxy 127.0.0.1:3000. Show me the plan before doing anything.”</li>
+          </ul>
+        </li>
+        <li>The agent streams its analysis and raises approvals according to the current level (smart review by default).</li>
+      </ol>
+      <div class="callout tip">
+        <b>Prompting tips:</b> say whether it may change things, name target processes and time ranges. Asking it to “show the plan first and wait for my confirmation” works well for multi-step work.
+      </div>
+
+      <h2>3. The three approval levels</h2>
+      <table>
+        <thead>
+          <tr><th>Level</th><th>Behavior</th><th>Best for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Review all</td><td>Every tool call — even reads and resource queries — waits for your approval</td><td>Production, sensitive servers</td></tr>
+          <tr><td>Smart review</td><td>Only provably safe, simple read-only commands run automatically; everything else (interpreters, scripts, pipes, redirects, sensitive paths, unknown commands) requires approval</td><td>The sensible default</td></tr>
+          <tr><td>Allow all</td><td>Tool calls execute directly, no prompts</td><td>Isolated test machines only</td></tr>
+        </tbody>
+      </table>
+      <p>“Smart review” is a <b>default-deny</b> safe-readonly allow-list, not a blacklist of scary words. Approval is required when: the model marks a call as needing approval, the command matches built-in dangerous patterns, it matches one of your custom rules (case-insensitive substring), or it is classified as a write operation (modify / delete / install / download / redirect writes).</p>
+      <div class="callout warn">
+        <b>Approval is a hard gate:</b> the agent blocks synchronously before executing; a denial is fed back as the tool result so the model adjusts its plan instead of proceeding.
+      </div>
+
+      <h2>4. Tools the agent can use</h2>
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Purpose</th><th>Example ask</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>exec_command</code></td><td>Run a shell command (subject to the approval level)</td><td>“Install and start nginx.”</td></tr>
+          <tr><td><code>read_file</code></td><td>Read a file</td><td>“What's wrong with the nginx config?”</td></tr>
+          <tr><td><code>list_dir</code></td><td>List a directory</td><td>“Which log under /var/log is the biggest?”</td></tr>
+          <tr><td><code>resource_usage</code></td><td>Disk / memory / load / top processes snapshot</td><td>“Is the server struggling right now?”</td></tr>
+          <tr><td><code>query_history</code></td><td>Metric trends (minute / hour / day aggregation, 90-day retention)</td><td>“How long until the disk fills up?”</td></tr>
+          <tr><td><code>update_task_plan</code></td><td>Local task ledger (goal, progress, failed attempts); no approval needed</td><td>Used automatically for multi-step tasks</td></tr>
+        </tbody>
+      </table>
+      <p>Tool output is sanitized before it reaches the model (AK/SK, keys, passwords, private-key blocks) and long output is truncated (~8000 chars) to protect the context. Every tool call is written to the audit log.</p>
+
+      <h2>5. Long tasks: rounds and context</h2>
+      <ul>
+        <li><b>Round limit</b>: 100 tool rounds per batch by default (configurable). At the limit the task pauses and asks continue / stop; continuing adds another batch, stopping or a 10-minute timeout ends it cleanly;</li>
+        <li><b>Context budget</b>: each request builds a send-view against the active model's context window; old rounds are compressed into summaries, while <b>the task ledger and your original request are always kept</b>;</li>
+        <li><b>Approval timeout</b>: 10 minutes per approval, then treated as denied;</li>
+        <li><b>Clean interruption</b>: Stop sends SIGTERM to the remote process and ends the loop — commands don't keep running on the server. Session history is per-host and survives reopening the panel.</li>
+      </ul>
+
+      <h2>6. Practical advice</h2>
+      <ul>
+        <li>Start with smart review; keep review-all for production and only relax it for isolated environments;</li>
+        <li>Let the agent maintain its task ledger on long jobs (it usually does), and ask “where are we in the plan?” any time;</li>
+        <li>Cost-sensitive? Use DeepSeek. Data-sensitive? Use local Ollama. Switching models mid-session is immediate;</li>
+        <li>Review the audit panel after each session: time, host, command, approval mode and result for every call.</li>
+      </ul>
+
+      <nav class="pager" aria-label="Previous / next">
+        <a href="/en/docs/ssh-quickstart/">
+          <span class="dir">← Previous</span>
+          <span class="name">SSH quick start</span>
+        </a>
+        <a class="next" href="/en/docs/mcp-server/">
+          <span class="dir">Next →</span>
+          <span class="name">MCP server integration</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/en/">Website</a>
+        <a href="/docs/ai-agent/" hreflang="zh-CN" lang="zh-CN">中文文档</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

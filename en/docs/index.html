@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Docs — buffTerm Tutorials & Guides | AI-first SSH Tool & MCP Server</title>
+  <meta name="description" content="Official buffTerm documentation: SSH quick start, AI Agent model setup, MCP server integration (Claude / Cursor), dangerous-command guard, AI inspection and the security model. macOS & Windows." />
+  <link rel="canonical" href="https://buffterm.com/en/docs/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="buffTerm Docs — Tutorials & Guides" />
+  <meta property="og:description" content="SSH quick start, AI Agent setup, MCP server integration, dangerous-command guard, AI inspection and security model." />
+  <meta property="og:url" content="https://buffterm.com/en/docs/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "name": "buffTerm Docs",
+        "url": "https://buffterm.com/en/docs/",
+        "inLanguage": "en",
+        "description": "Official buffTerm tutorials: SSH, AI Agent, MCP server, command guard, AI inspection and the security model."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://buffterm.com/en/" },
+          { "@type": "ListItem", "position": 2, "name": "Docs", "item": "https://buffterm.com/en/docs/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/en/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="Main navigation">
+        <a href="/en/#features">Features</a>
+        <a href="/en/docs/" class="current">Docs</a>
+        <a href="/en/#changelog">Changelog</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/docs/" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">Getting started</p>
+      <nav aria-label="Docs navigation">
+        <a href="/en/docs/" class="active" aria-current="page">Docs home</a>
+        <a href="/en/docs/ssh-quickstart/">SSH quick start</a>
+        <a href="/en/docs/ai-agent/">AI Agent</a>
+      </nav>
+      <p class="side-title">Core features</p>
+      <nav aria-label="Core feature docs">
+        <a href="/en/docs/mcp-server/">MCP server</a>
+        <a href="/en/docs/terminal-guard/">Command guard</a>
+        <a href="/en/docs/inspection/">AI inspection</a>
+      </nav>
+      <p class="side-title">Reference</p>
+      <nav aria-label="Reference docs">
+        <a href="/en/docs/security/">Security &amp; privacy</a>
+        <a href="/en/docs/faq/">FAQ</a>
+      </nav>
+    </aside>
+
+    <article>
+      <div class="hero-docs">
+        <h1>Documentation</h1>
+        <p class="lede">From your first server to letting Claude and Cursor call your machines over MCP — find what you need by topic.</p>
+        <div class="quick">
+          <a href="/en/docs/ssh-quickstart/">Connect your first host in 5 minutes →</a>
+          <a href="/en/docs/mcp-server/">Hook up Claude / Cursor →</a>
+          <a href="/en/docs/faq/">Troubleshooting →</a>
+        </div>
+      </div>
+
+      <h2>All guides</h2>
+      <div class="cards">
+        <a class="doc-card" href="/en/docs/ssh-quickstart/">
+          <span class="tag">Start here · 5 min</span>
+          <h3>SSH quick start</h3>
+          <p>Install, add a host, password and key auth, host fingerprint verification, tabs, SFTP and the built-in editor.</p>
+        </a>
+        <a class="doc-card" href="/en/docs/ai-agent/">
+          <span class="tag">Core feature</span>
+          <h3>AI Agent setup &amp; usage</h3>
+          <p>Connect DeepSeek / OpenAI / Qwen / Kimi / Ollama, the three approval levels, tools and context budgeting.</p>
+        </a>
+        <a class="doc-card" href="/en/docs/mcp-server/">
+          <span class="tag">Core feature · MCP</span>
+          <h3>MCP server integration</h3>
+          <p>Expose selected servers to Claude Desktop and Cursor, with config examples, the tool set and permission modes.</p>
+        </a>
+        <a class="doc-card" href="/en/docs/terminal-guard/">
+          <span class="tag">Safety · Terminal</span>
+          <h3>Dangerous-command guard</h3>
+          <p>Intercept <code>rm -rf</code>, <code>mkfs</code>, <code>drop table</code> and more before Enter reaches the server.</p>
+        </a>
+        <a class="doc-card" href="/en/docs/inspection/">
+          <span class="tag">Core feature · AI</span>
+          <h3>AI inspection &amp; remediation</h3>
+          <p>Read-only baselines, trojan/miner checks, Markdown reports, confirmed remediation steps and email alerts.</p>
+        </a>
+        <a class="doc-card" href="/en/docs/security/">
+          <span class="tag">Reference · Security</span>
+          <h3>Security &amp; privacy</h3>
+          <p>AES-256-GCM credential encryption, OS keychain, data-flow table, output sanitization and audit logs.</p>
+        </a>
+        <a class="doc-card" href="/en/docs/faq/">
+          <span class="tag">Reference · Troubleshooting</span>
+          <h3>FAQ</h3>
+          <p>Gatekeeper / SmartScreen prompts, keychain prompt, model API errors, MCP 401, port conflicts and more.</p>
+        </a>
+        <a class="doc-card" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">
+          <span class="tag">Community</span>
+          <h3>GitHub repository</h3>
+          <p>Source code, releases and issues. If the docs don't cover your question, ask there.</p>
+        </a>
+      </div>
+
+      <h2>Suggested reading order</h2>
+      <ol class="steps">
+        <li><b>Connect a server first:</b> follow <a class="link" href="/en/docs/ssh-quickstart/">SSH quick start</a> to install and connect your first host.</li>
+        <li><b>Turn on the AI:</b> set up a model provider and approval level via <a class="link" href="/en/docs/ai-agent/">AI Agent</a>.</li>
+        <li><b>Bring in external AI:</b> run buffTerm as an <a class="link" href="/en/docs/mcp-server/">MCP server</a> for Claude, Cursor and others.</li>
+        <li><b>Harden it:</b> read <a class="link" href="/en/docs/security/">Security &amp; privacy</a> to understand encryption, sanitization and auditing.</li>
+      </ol>
+
+      <div class="callout tip">
+        <b>Note:</b> all installers ship through GitHub Releases; AI features require your own model API key, and credentials are always encrypted on your machine.
+      </div>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/en/">Website</a>
+        <a href="/docs/" hreflang="zh-CN" lang="zh-CN">中文文档</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

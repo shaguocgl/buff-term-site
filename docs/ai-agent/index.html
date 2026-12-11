@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Agent 配置与使用：接入 DeepSeek / OpenAI / Ollama | buffTerm 文档</title>
+  <meta name="description" content="buffTerm AI Agent 使用教程：配置任意 OpenAI 兼容模型（DeepSeek、通义千问、Kimi、OpenAI、本地 Ollama），理解全部审核 / 智能审核 / 全部放行三级安全策略、工具调用、审批流与上下文预算。" />
+  <link rel="canonical" href="https://buffterm.com/docs/ai-agent/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/ai-agent/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/ai-agent/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/ai-agent/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="AI Agent 配置与使用" />
+  <meta property="og:description" content="为 buffTerm 配置大模型，用自然语言运维服务器：三级安全审核、工具调用与审批流详解。" />
+  <meta property="og:url" content="https://buffterm.com/docs/ai-agent/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "AI Agent 配置与使用：接入 DeepSeek / OpenAI / Ollama",
+        "description": "buffTerm AI Agent 模型配置、安全级别、工具集与审批流程使用指南。",
+        "url": "https://buffterm.com/docs/ai-agent/",
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "文档", "item": "https://buffterm.com/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "AI Agent 配置与使用", "item": "https://buffterm.com/docs/ai-agent/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="主导航">
+        <a href="/#features">功能</a>
+        <a href="/docs/" class="current">文档</a>
+        <a href="/#changelog">更新日志</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/en/docs/ai-agent/" hreflang="en" lang="en">EN</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">下载</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">入门</p>
+      <nav aria-label="文档导航">
+        <a href="/docs/">文档中心</a>
+        <a href="/docs/ssh-quickstart/">SSH 快速上手</a>
+        <a href="/docs/ai-agent/" class="active" aria-current="page">AI Agent 使用</a>
+      </nav>
+      <p class="side-title">核心功能</p>
+      <nav aria-label="核心功能文档">
+        <a href="/docs/mcp-server/">MCP 服务器接入</a>
+        <a href="/docs/terminal-guard/">危险命令拦截</a>
+        <a href="/docs/inspection/">AI 巡检与整改</a>
+      </nav>
+      <p class="side-title">参考</p>
+      <nav aria-label="参考文档">
+        <a href="/docs/security/">安全与隐私</a>
+        <a href="/docs/faq/">常见问题</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/docs/">文档</a><span class="sep">/</span><span>AI Agent 配置与使用</span>
+      </nav>
+      <h1>AI Agent 配置与使用</h1>
+      <p class="lede">buffTerm 的 AI Agent 是应用内置的编排引擎：你描述目标，它调用 SSH 工具执行命令，每一步都经过你的安全策略。本文覆盖模型配置、安全级别与实际使用。</p>
+      <p class="meta"><span>适用版本：v1.5.x</span><span>协议：OpenAI 兼容</span><span>更新于 2026-12-11</span></p>
+
+      <h2>1. 配置模型平台</h2>
+      <p>buffTerm 不绑定任何模型厂商，只要求接口兼容 <b>OpenAI chat/completions 协议</b>。打开 <b>AI 配置</b> 面板，平台列表预置了以下厂商（每个平台自带两个默认模型，可自由增删改）：</p>
+      <table>
+        <thead>
+          <tr><th>平台</th><th>Base URL（示例）</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>DeepSeek</td><td><code>https://api.deepseek.com</code></td><td>性价比高，工具调用稳定，适合日常运维</td></tr>
+          <tr><td>OpenAI</td><td><code>https://api.openai.com/v1</code></td><td>通用能力强</td></tr>
+          <tr><td>通义千问</td><td>DashScope 兼容模式地址</td><td>国内网络友好</td></tr>
+          <tr><td>Kimi</td><td>Moonshot 开放平台地址</td><td>长上下文场景</td></tr>
+          <tr><td>Ollama</td><td><code>http://127.0.0.1:11434/v1</code></td><td>本地推理，数据不出内网</td></tr>
+        </tbody>
+      </table>
+      <p>每个平台需要填写：<b>名称</b>、<b>Base URL</b>、<b>API Key</b>。保存前建议先点「测试连接」（发送一次非流式、<code>max_tokens: 1</code> 的请求），能直接看到 401 / 429 等错误详情。</p>
+      <ul>
+        <li><b>多模型管理</b>：一个平台可配置多个模型，勾选激活后即时生效，会话中途切换也会立即使用新模型；</li>
+        <li><b>上下文窗口</b>：每个模型可单独配置 <code>context_window</code>（默认 128k），作为上下文预算与用量条的分母；</li>
+        <li><b>API Key 存储</b>：加密后保存在本机 SQLite，主密钥在系统钥匙串，不会上传或进入 AI 对话。</li>
+      </ul>
+
+      <h2>2. 发起第一次对话</h2>
+      <ol class="steps">
+        <li>先按 <a class="link" href="/docs/ssh-quickstart/">SSH 快速上手</a> 连接一台主机；AI 会话按主机建立。</li>
+        <li>打开该主机的 AI 会话面板，输入目标而不是命令，例如：
+          <ul>
+            <li>「看看磁盘哪里占得多，别删除任何东西」</li>
+            <li>「8080 端口被谁占用了？只查询，不要结束进程」</li>
+            <li>「最近两小时负载涨得厉害，用历史趋势判断一下原因」</li>
+            <li>「安装 nginx 并配置反向代理到 127.0.0.1:3000，每一步先给我看计划」</li>
+          </ul>
+        </li>
+        <li>Agent 会流式输出分析，并按安全级别弹出审批（默认「智能审核」）。</li>
+      </ol>
+      <div class="callout tip">
+        <b>写好指令的技巧：</b>明确「只查不改」或「允许改动」、给出时间范围与目标进程名，比一句「帮我看看」能得到更准的计划。让 AI 先出计划再执行时，可以说「先列出计划，等我确认」。
+      </div>
+
+      <h2>3. 三级安全审核</h2>
+      <table>
+        <thead>
+          <tr><th>级别</th><th>行为</th><th>适合场景</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>全部审核</td><td>每个工具调用（含读文件、查资源）都等待你批准</td><td>生产环境、敏感服务器</td></tr>
+          <tr><td>智能审核</td><td>只有可证明安全的简单只读命令自动执行；其余命令、解释器、脚本、管道、重定向与敏感路径都需要批准</td><td>默认选择，日常使用</td></tr>
+          <tr><td>全部放行</td><td>工具调用直接执行，不弹审批</td><td>隔离测试机、一次性环境</td></tr>
+        </tbody>
+      </table>
+      <p>「智能审核」不是简单的危险词黑名单，而是<b>默认拒绝</b>的安全只读白名单：无法证明安全的命令一律进入审批。审批触发条件包括：模型主动标记需要审批、命中内置危险命令模式、命中你的自定义审核规则（不区分大小写的子串匹配）、或判定为写操作（修改 / 删除 / 安装 / 下载 / 重定向写入等）。</p>
+      <div class="callout warn">
+        <b>审批是硬拦截：</b>工具执行前 Agent 会同步等待你的决定，模型无法绕过；拒绝会作为工具结果回填，模型会据此调整方案而不是继续执行。
+      </div>
+
+      <h2>4. Agent 能用哪些工具</h2>
+      <table>
+        <thead>
+          <tr><th>工具</th><th>作用</th><th>示例提问</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>exec_command</code></td><td>执行 shell 命令（受安全级别约束）</td><td>「安装并启动 nginx」</td></tr>
+          <tr><td><code>read_file</code></td><td>读取文件内容</td><td>「看下 nginx 配置有什么问题」</td></tr>
+          <tr><td><code>list_dir</code></td><td>列出目录</td><td>「/var/log 下哪个日志最大」</td></tr>
+          <tr><td><code>resource_usage</code></td><td>磁盘 / 内存 / 负载 / TOP 进程快照</td><td>「现在服务器卡吗」</td></tr>
+          <tr><td><code>query_history</code></td><td>历史指标趋势（分钟 / 小时 / 天三档聚合，保留 90 天）</td><td>「磁盘还能撑多久」</td></tr>
+          <tr><td><code>update_task_plan</code></td><td>本地任务台账，记录目标 / 进度 / 失败尝试，免审批</td><td>多步骤任务自动使用</td></tr>
+        </tbody>
+      </table>
+      <p>工具输出在进入模型前会统一脱敏（AK/SK、密钥、口令、私钥块），并截断超长输出（约 8000 字符）以控制上下文开销；每个工具调用都会写入操作审计。</p>
+
+      <h2>5. 长任务：轮次与上下文</h2>
+      <ul>
+        <li><b>单批轮次上限</b>：默认 100 轮（可在 AI 配置中调整）。达到上限时任务暂停并询问「继续 / 停止」，继续会追加一批，停止或等待 10 分钟超时会正常结束；</li>
+        <li><b>上下文预算</b>：每次请求前按激活模型的上下文窗口组装发送视图，旧轮次自动压缩为摘要，<b>任务台账与你的原始需求始终保留</b>；</li>
+        <li><b>审批超时</b>：单个审批等待上限 10 分钟，超时按拒绝处理；</li>
+        <li><b>中断一致性</b>：点「停止」会向远端进程发送 SIGTERM 并终止本轮循环，不会把命令留在服务器上继续执行；每条主机的会话历史独立保存，重开面板可恢复。</li>
+      </ul>
+
+      <h2>6. 使用建议</h2>
+      <ul>
+        <li>从「智能审核」开始，跑顺后再考虑对隔离环境放开；生产环境建议保持「全部审核」；</li>
+        <li>长任务里让 AI 用 <code>update_task_plan</code> 维护进度（它通常会自动这么做），中途可随时追问「计划执行到哪一步了」；</li>
+        <li>成本敏感场景选 DeepSeek，数据敏感场景用本地 Ollama；同一会话切换模型立即生效；</li>
+        <li>每次操作后可在「操作审计」面板核对完整记录：时间、主机、命令、审批方式与结果。</li>
+      </ul>
+
+      <nav class="pager" aria-label="上一篇 / 下一篇">
+        <a href="/docs/ssh-quickstart/">
+          <span class="dir">← 上一篇</span>
+          <span class="name">SSH 快速上手</span>
+        </a>
+        <a class="next" href="/docs/mcp-server/">
+          <span class="dir">下一篇 →</span>
+          <span class="name">MCP 服务器接入</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/">官网</a>
+        <a href="/en/docs/ai-agent/" hreflang="en" lang="en">English Docs</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

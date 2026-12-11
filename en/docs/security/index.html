@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Security &amp; Privacy: AES-256-GCM, Data Flow &amp; Auditing | buffTerm Docs</title>
+  <meta name="description" content="buffTerm security model: SSH passwords, key passphrases, API keys and MCP tokens are AES-256-GCM encrypted locally with the master key in the OS keychain; SHA-256 host fingerprints, model-output sanitization, audit logs and the full data-flow table." />
+  <link rel="canonical" href="https://buffterm.com/en/docs/security/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/security/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/security/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/security/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="Security &amp; Privacy: AES-256-GCM, Data Flow &amp; Auditing" />
+  <meta property="og:description" content="Local encrypted storage, host fingerprint verification, sanitization, auditing and the data-flow table." />
+  <meta property="og:url" content="https://buffterm.com/en/docs/security/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Security & Privacy: AES-256-GCM, Data Flow & Auditing",
+        "description": "buffTerm credential encryption, host fingerprint verification, sanitization, auditing and data flows.",
+        "url": "https://buffterm.com/en/docs/security/",
+        "inLanguage": "en",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Docs", "item": "https://buffterm.com/en/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "Security & privacy", "item": "https://buffterm.com/en/docs/security/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/en/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="Main navigation">
+        <a href="/en/#features">Features</a>
+        <a href="/en/docs/" class="current">Docs</a>
+        <a href="/en/#changelog">Changelog</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/docs/security/" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">Getting started</p>
+      <nav aria-label="Docs navigation">
+        <a href="/en/docs/">Docs home</a>
+        <a href="/en/docs/ssh-quickstart/">SSH quick start</a>
+        <a href="/en/docs/ai-agent/">AI Agent</a>
+      </nav>
+      <p class="side-title">Core features</p>
+      <nav aria-label="Core feature docs">
+        <a href="/en/docs/mcp-server/">MCP server</a>
+        <a href="/en/docs/terminal-guard/">Command guard</a>
+        <a href="/en/docs/inspection/">AI inspection</a>
+      </nav>
+      <p class="side-title">Reference</p>
+      <nav aria-label="Reference docs">
+        <a href="/en/docs/security/" class="active" aria-current="page">Security &amp; privacy</a>
+        <a href="/en/docs/faq/">FAQ</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/en/docs/">Docs</a><span class="sep">/</span><span>Security &amp; privacy</span>
+      </nav>
+      <h1>Security &amp; Privacy</h1>
+      <p class="lede">buffTerm's core promise is simple: configuration, credentials and audit data stay on your machine; only the AI conversations and inspections you start are sent to the model provider you configured. This page explains the mechanics — and the limits.</p>
+      <p class="meta"><span>Applies to: v1.5.x</span><span>Encryption: AES-256-GCM</span><span>Updated 2026-12-11</span></p>
+
+      <h2>1. Where your data lives</h2>
+      <table>
+        <thead>
+          <tr><th>Data</th><th>Location</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Host config, AI config, rules</td><td>Local SQLite</td><td>Stored locally, never uploaded</td></tr>
+          <tr><td>Audit logs, inspection reports, metric history</td><td>Local SQLite</td><td>Metrics kept 90 days; audit can be cleared in-app</td></tr>
+          <tr><td>SSH passwords / key passphrases, AI API keys, MCP token, SMTP password</td><td>Local SQLite (ciphertext)</td><td>AES-256-GCM encrypted; see below</td></tr>
+          <tr><td>Master encryption key</td><td>OS keychain</td><td>macOS Keychain / Windows Credential Manager; never written to disk in plaintext</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. Credential encryption</h2>
+      <ul>
+        <li><b>Algorithm</b>: AES-256-GCM with integrity checking; every credential gets its own random nonce, and encryption/decryption happen entirely on your machine;</li>
+        <li><b>Master key</b>: a random 32-byte key generated on first run and stored in the OS keychain; the app reads it only when it needs to decrypt credentials;</li>
+        <li><b>Coverage</b>: SSH passwords, key passphrases, AI API keys, MCP tokens and SMTP passwords all use the same encrypted storage — no plaintext exceptions;</li>
+        <li><b>Migration</b>: plaintext tokens from older versions are migrated to encrypted storage automatically at startup.</li>
+      </ul>
+      <div class="callout">
+        <b>About the keychain prompt:</b> on an unsigned build, macOS may ask for keychain access once on first run — that's the normal mechanism for confirming the app may read the master key, unrelated to credential leaks.
+      </div>
+
+      <h2>3. SSH-side protections</h2>
+      <ul>
+        <li><b>Protocol-level implementation</b>: SSH / SFTP run on the built-in Rust implementation, not the system <code>ssh</code> / <code>sftp</code> binaries — consistent behavior and auditability;</li>
+        <li><b>Host fingerprint verification</b>: the first connection shows a SHA-256 fingerprint for you to confirm; a changed fingerprint on a known host is rejected outright, with both old and new fingerprints displayed;</li>
+        <li><b>Passphrase isolation</b>: key passphrases only decrypt the key locally — they never go to the server or into AI context;</li>
+        <li><b>Auth support</b>: password, keyboard-interactive fallback, plain / encrypted private keys, Unix ssh-agent; RSA negotiates SHA-2 signatures automatically.</li>
+      </ul>
+
+      <h2>4. What goes to the model provider</h2>
+      <p>buffTerm has no cloud account and does not proxy model traffic — the app calls the provider you configured (OpenAI-compatible API) directly. What enters the AI context:</p>
+      <ul>
+        <li>Your messages and the AI's task ledger;</li>
+        <li>Tool results such as command stdout / stderr, file contents and resource snapshots — <b>sanitized before sending</b> (AK/SK, keys, passwords, private-key blocks) and truncated when very long;</li>
+        <li>Read-only baseline data collected by inspections (only when you start one).</li>
+      </ul>
+      <p><b>Never sent</b>: SSH passwords, key passphrases, API keys, MCP tokens, SMTP passwords, keychain contents.</p>
+      <div class="callout warn">
+        <b>Please note:</b> command output and file contents are business data — sanitization reduces, but cannot eliminate, the chance of sensitive data reaching a model provider. For strict compliance, use a self-hosted model such as local Ollama, or avoid reading sensitive files in AI sessions.
+      </div>
+
+      <h2>5. Full data-flow table</h2>
+      <table>
+        <thead>
+          <tr><th>Action</th><th>Data goes to</th><th>Trigger</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>AI chat / inspection / watch triage</td><td>Your configured model provider</td><td>You start it or enable the feature</td></tr>
+          <tr><td>MCP service</td><td>Local loopback only (127.0.0.1)</td><td>You start the service and configure a client</td></tr>
+          <tr><td>Update check</td><td>GitHub</td><td>On app startup</td></tr>
+          <tr><td>Public IP / geo lookup</td><td>Public geo service</td><td>When you open the monitoring panel's IP info</td></tr>
+          <tr><td>Inspection / remediation notifications</td><td>Your SMTP server or chat-bot webhook</td><td>You enable notifications and an event fires</td></tr>
+          <tr><td>Config, credentials, audit, reports</td><td>Local only</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <h2>6. Audit logging</h2>
+      <p>Every sensitive action leaves a record, viewable in the audit panel (latest 1000 entries):</p>
+      <ul>
+        <li>Fields: time, session, host, tool, source (AI Agent / terminal guard / MCP / remediation), command summary, approval level, approval mode (auto / approved / denied), status, result summary and duration;</li>
+        <li>Coverage: AI tool calls, guard approvals, external MCP calls, remediation execution, editor saves;</li>
+        <li>Clearable: clearing requires a second confirmation and cannot be undone.</li>
+      </ul>
+
+      <h2>7. Security boundaries (honest version)</h2>
+      <ul>
+        <li>buffTerm protects against “credentials in plaintext on disk” and provides approval/audit for sensitive actions — it is <b>not</b> a defense against a machine administrator or an already-compromised device;</li>
+        <li>The terminal guard prevents mistakes; the AI and MCP approval levels are the default-deny permission boundaries;</li>
+        <li>Installers are not yet code-signed or notarized — OS warnings on first launch are expected. Download only from the official GitHub Releases;</li>
+        <li>AI-generated commands and remediation steps can be wrong — review before running, and keep approvals on in production.</li>
+      </ul>
+
+      <nav class="pager" aria-label="Previous / next">
+        <a href="/en/docs/inspection/">
+          <span class="dir">← Previous</span>
+          <span class="name">AI inspection &amp; remediation</span>
+        </a>
+        <a class="next" href="/en/docs/faq/">
+          <span class="dir">Next →</span>
+          <span class="name">FAQ</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/en/">Website</a>
+        <a href="/docs/security/" hreflang="zh-CN" lang="zh-CN">中文文档</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

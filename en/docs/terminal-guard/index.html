@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dangerous-Command Guard: Catch rm -rf Before Enter | buffTerm Docs</title>
+  <meta name="description" content="How buffTerm's terminal guard reads the actual command line and intercepts rm -rf, mkfs, dd, drop table, curl | sh and more before Enter executes, with preset and custom rules, approval timeout, audit logging, coverage and known blind spots." />
+  <link rel="canonical" href="https://buffterm.com/en/docs/terminal-guard/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/terminal-guard/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/terminal-guard/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/terminal-guard/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="Dangerous-Command Guard: Catch rm -rf Before Enter" />
+  <meta property="og:description" content="How the guard works, what the preset rules cover, how to customize them, and the honest limits." />
+  <meta property="og:url" content="https://buffterm.com/en/docs/terminal-guard/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Dangerous-Command Guard: Catch rm -rf Before Enter",
+        "description": "The terminal guard's detection model, preset rules, custom rules and security boundaries.",
+        "url": "https://buffterm.com/en/docs/terminal-guard/",
+        "inLanguage": "en",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Docs", "item": "https://buffterm.com/en/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "Command guard", "item": "https://buffterm.com/en/docs/terminal-guard/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/en/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="Main navigation">
+        <a href="/en/#features">Features</a>
+        <a href="/en/docs/" class="current">Docs</a>
+        <a href="/en/#changelog">Changelog</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/docs/terminal-guard/" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">Getting started</p>
+      <nav aria-label="Docs navigation">
+        <a href="/en/docs/">Docs home</a>
+        <a href="/en/docs/ssh-quickstart/">SSH quick start</a>
+        <a href="/en/docs/ai-agent/">AI Agent</a>
+      </nav>
+      <p class="side-title">Core features</p>
+      <nav aria-label="Core feature docs">
+        <a href="/en/docs/mcp-server/">MCP server</a>
+        <a href="/en/docs/terminal-guard/" class="active" aria-current="page">Command guard</a>
+        <a href="/en/docs/inspection/">AI inspection</a>
+      </nav>
+      <p class="side-title">Reference</p>
+      <nav aria-label="Reference docs">
+        <a href="/en/docs/security/">Security &amp; privacy</a>
+        <a href="/en/docs/faq/">FAQ</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/en/docs/">Docs</a><span class="sep">/</span><span>Command guard</span>
+      </nav>
+      <h1>Dangerous-Command Guard</h1>
+      <p class="lede">A slipped <code>rm -rf</code>, a pasted script containing <code>mkfs</code>, a <code>drop table</code> in the wrong window — the terminal guard catches them before Enter actually fires, and lets you decide first.</p>
+      <p class="meta"><span>Applies to: v1.5.x</span><span>Default state: off, enable manually</span><span>Updated 2026-12-11</span></p>
+
+      <h2>1. Scope: mistake prevention, not a security boundary</h2>
+      <p>The guard is an <b>interactive, line-level defense</b>: it intercepts commands <i>you</i> type in buffTerm's terminal, stopping slips and bad pastes. It doesn't parse scripts, aliases or shell functions, and it is <b>no substitute</b> for least-privilege accounts, sudo auditing and backups.</p>
+
+      <h2>2. Why it also catches completed and recalled commands</h2>
+      <p>In an interactive terminal, completion, history and cursor editing are done by the remote shell (readline) — so the app doesn't guess what you typed. When you press Enter, it <b>reads the final line rendered in the terminal</b>:</p>
+      <ol class="steps">
+        <li>You press Enter and buffTerm reads the full current line (prompt included, completion applied);</li>
+        <li>The prompt is stripped and the rest is matched against your rules;</li>
+        <li>On a match the Enter key is <b>held back</b> and a dialog shows the command and matched rules;</li>
+        <li>Approve → Enter is released (the command is already in the remote input buffer; nothing is re-sent). Cancel → Ctrl-U clears the line.</li>
+      </ol>
+      <p>That's why these cases are judged correctly:</p>
+      <ul>
+        <li>Commands completed with <code>Tab</code> (the dialog shows the fully completed line);</li>
+        <li>History recalled with <code>↑</code>;</li>
+        <li>Lines edited with Ctrl-W / Ctrl-U / backspace;</li>
+        <li>Continuation lines ending in <code>\</code> (merged and judged together, so split-across-lines payloads are caught);</li>
+        <li>Inside full-screen apps like <code>vim</code> / <code>htop</code> / <code>less</code>, keys pass through without false positives.</li>
+      </ul>
+
+      <h2>3. What the preset rules cover</h2>
+      <p>Presets are seeded on first run, grouped by category, and fully editable (or restorable):</p>
+      <table>
+        <thead>
+          <tr><th>Category</th><th>Examples</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Deletion</td><td><code>rm -rf</code> and recursive variants</td></tr>
+          <tr><td>Disk / partitions</td><td><code>mkfs</code>, <code>fdisk</code>, <code>dd if=</code></td></tr>
+          <tr><td>Shutdown / reboot</td><td><code>shutdown</code>, <code>reboot</code></td></tr>
+          <tr><td>Service management</td><td><code>systemctl stop</code> and friends</td></tr>
+          <tr><td>Firewall</td><td><code>iptables</code> operations</td></tr>
+          <tr><td>Accounts / permissions</td><td><code>chmod -R</code>, account modification commands</td></tr>
+          <tr><td>Databases</td><td><code>drop table</code> / <code>drop database</code></td></tr>
+          <tr><td>Process killing</td><td><code>kill -9</code></td></tr>
+          <tr><td>File attributes</td><td><code>chattr</code></td></tr>
+          <tr><td>Git force / hard reset</td><td><code>git push --force</code>, <code>git reset --hard</code></td></tr>
+          <tr><td>Dangerous pipes</td><td><code>curl | sh</code></td></tr>
+          <tr><td>Overwriting system files</td><td><code>&gt; /etc/...</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>4. Enable and customize</h2>
+      <ul>
+        <li><b>Master switch</b>: off by default; enable it under “Terminal guard” in the sidebar;</li>
+        <li><b>Approval timeout</b>: 60 seconds by default, adjustable; on timeout the command is cancelled;</li>
+        <li><b>Custom rules</b>: case-insensitive substring matching — no regex, no wildcards. Add things like <code>docker rm</code>, <code>truncate</code>, <code>flushall</code>;</li>
+        <li><b>Restore presets</b>: one click if you mess up the rule list;</li>
+        <li><b>Audit</b>: every hit and decision (approved / cancelled / timed out) is written to the audit log, sourced as the terminal guard.</li>
+      </ul>
+      <div class="callout tip">
+        <b>Choosing rules:</b> matching is substring-based, so shorter patterns cause more false positives. <code>rm -rf</code> beats <code>rm</code>; <code>systemctl stop</code> beats <code>systemctl</code>. Watch the audit log for a week, then tune.
+      </div>
+
+      <h2>5. How it relates to AI and MCP safety</h2>
+      <p>Three independent layers, each covering its own surface:</p>
+      <ul>
+        <li><b>Terminal guard</b>: commands you type by hand (this page);</li>
+        <li><b>AI approval levels</b>: tool calls made by the built-in agent — see <a class="link" href="/en/docs/ai-agent/">AI Agent</a>;</li>
+        <li><b>MCP permission modes</b>: calls made by external AI clients — see <a class="link" href="/en/docs/mcp-server/">MCP server</a>.</li>
+      </ul>
+      <p>AI and MCP approvals are default-deny allow-lists by design and do not depend on whether the terminal guard is enabled.</p>
+
+      <h2>6. Known blind spots</h2>
+      <ul>
+        <li>Commands issued inside full-screen editors (e.g., vim's <code>:!cmd</code>) are out of scope;</li>
+        <li>Raw-mode programs that don't use readline for line editing can't be covered;</li>
+        <li>It acts only within buffTerm's interactive terminal — any other SSH client bypasses it. Again: this is mistake prevention, not malware defense.</li>
+      </ul>
+
+      <nav class="pager" aria-label="Previous / next">
+        <a href="/en/docs/mcp-server/">
+          <span class="dir">← Previous</span>
+          <span class="name">MCP server integration</span>
+        </a>
+        <a class="next" href="/en/docs/inspection/">
+          <span class="dir">Next →</span>
+          <span class="name">AI inspection &amp; remediation</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/en/">Website</a>
+        <a href="/docs/terminal-guard/" hreflang="zh-CN" lang="zh-CN">中文文档</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

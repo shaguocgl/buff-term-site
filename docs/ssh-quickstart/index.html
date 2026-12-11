@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SSH 快速上手：安装、连接主机与 SFTP 文件传输 | buffTerm 文档</title>
+  <meta name="description" content="buffTerm SSH 客户端上手指南：从 GitHub Releases 安装，添加主机并用密码、私钥或 ssh-agent 登录，理解首次连接的 SHA-256 主机指纹校验，掌握多标签终端、SFTP 上传下载与内置文件编辑器。" />
+  <link rel="canonical" href="https://buffterm.com/docs/ssh-quickstart/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/ssh-quickstart/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/ssh-quickstart/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/ssh-quickstart/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="SSH 快速上手：安装、连接主机与 SFTP 文件传输" />
+  <meta property="og:description" content="安装 buffTerm，连接第一台服务器，掌握指纹校验、多标签终端、SFTP 与内置编辑器。" />
+  <meta property="og:url" content="https://buffterm.com/docs/ssh-quickstart/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "SSH 快速上手：安装、连接主机与 SFTP 文件传输",
+        "description": "buffTerm 安装、主机管理、认证方式、SHA-256 主机指纹校验、多标签终端、SFTP 与内置文件编辑器使用指南。",
+        "url": "https://buffterm.com/docs/ssh-quickstart/",
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "文档", "item": "https://buffterm.com/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "SSH 快速上手", "item": "https://buffterm.com/docs/ssh-quickstart/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="主导航">
+        <a href="/#features">功能</a>
+        <a href="/docs/" class="current">文档</a>
+        <a href="/#changelog">更新日志</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/en/docs/ssh-quickstart/" hreflang="en" lang="en">EN</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">下载</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">入门</p>
+      <nav aria-label="文档导航">
+        <a href="/docs/">文档中心</a>
+        <a href="/docs/ssh-quickstart/" class="active" aria-current="page">SSH 快速上手</a>
+        <a href="/docs/ai-agent/">AI Agent 使用</a>
+      </nav>
+      <p class="side-title">核心功能</p>
+      <nav aria-label="核心功能文档">
+        <a href="/docs/mcp-server/">MCP 服务器接入</a>
+        <a href="/docs/terminal-guard/">危险命令拦截</a>
+        <a href="/docs/inspection/">AI 巡检与整改</a>
+      </nav>
+      <p class="side-title">参考</p>
+      <nav aria-label="参考文档">
+        <a href="/docs/security/">安全与隐私</a>
+        <a href="/docs/faq/">常见问题</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/docs/">文档</a><span class="sep">/</span><span>SSH 快速上手</span>
+      </nav>
+      <h1>SSH 快速上手</h1>
+      <p class="lede">从下载安装到连上第一台服务器，再到用 SFTP 传文件——大约 5 分钟。</p>
+      <p class="meta"><span>适用版本：v1.5.x</span><span>平台：macOS · Windows</span><span>更新于 2026-12-11</span></p>
+
+      <h2>1. 安装 buffTerm</h2>
+      <p>前往 <a class="link" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> 下载最新安装包：</p>
+      <ul>
+        <li><b>macOS</b>：下载 <code>.dmg</code>（Universal，Apple Silicon 与 Intel 通用）；</li>
+        <li><b>Windows</b>：下载 <code>.exe</code>（NSIS 安装包）。</li>
+      </ul>
+      <p>安装包暂未做代码签名与 Apple 公证，所以首次打开时系统会拦截：</p>
+      <ul>
+        <li><b>Windows</b>：在 SmartScreen 弹窗选择「更多信息」→「仍要运行」。</li>
+        <li><b>macOS</b>：右键应用图标 →「打开」→「打开」；若提示「已损坏」，在终端执行
+          <code>xattr -d com.apple.quarantine /Applications/buffTerm.app</code> 后重新打开。</li>
+      </ul>
+      <div class="callout">
+        <b>说明：</b>系统提示不代表文件被篡改，属于未签名应用的预期行为。首次访问系统钥匙串时可能弹出一次授权提示，这是 macOS 正常机制，用于读取凭据加密主密钥。
+      </div>
+
+      <h2>2. 添加第一台主机</h2>
+      <ol class="steps">
+        <li>打开 buffTerm，点击主机列表的「新增主机」（或对应按钮）。</li>
+        <li>填写 <b>地址</b>（IP 或域名）、<b>端口</b>（默认 22）与<b>用户名</b>。</li>
+        <li>选择认证方式（见下表），保存后即可连接。</li>
+      </ol>
+      <table>
+        <thead>
+          <tr><th>认证方式</th><th>适用场景</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>密码</td><td>临时服务器、测试环境</td><td>密码以 AES-256-GCM 加密保存在本机，不上传任何服务器</td></tr>
+          <tr><td>私钥</td><td>生产环境、GitHub Actions 同款密钥</td><td>支持普通与带口令的 OpenSSH 私钥；RSA 密钥自动协商 SHA-2 签名算法</td></tr>
+          <tr><td>ssh-agent</td><td>macOS / Linux 工作站</td><td>复用系统已加载的密钥，应用内不落私钥内容</td></tr>
+          <tr><td>keyboard-interactive</td><td>部分受控服务器</td><td>密码认证之后的回退方式，按服务器提示输入</td></tr>
+        </tbody>
+      </table>
+      <div class="callout tip">
+        <b>私钥口令提示：</b>私钥口令只用于本地解密私钥，不会发往服务器，也不会进入 AI 模型上下文。
+      </div>
+
+      <h2>3. 首次连接：确认主机指纹</h2>
+      <p>buffTerm 对每台服务器做严格的主机指纹校验（known_hosts 机制）：</p>
+      <ul>
+        <li><b>首次连接</b>：弹窗展示服务器的 <b>SHA-256 指纹</b>，确认与服务器管理员提供的一致后再继续；</li>
+        <li><b>指纹变化</b>：直接拒绝连接，并同时展示新旧指纹——这通常意味着服务器重装、IP 被重新分配，或存在中间人风险。确认无误后需要在主机记录中清除旧指纹。</li>
+      </ul>
+      <div class="callout warn">
+        <b>不要跳过这一步。</b>如果你无法核对指纹，至少先通过其他可信渠道（云控制台、VNC）确认服务器身份。
+      </div>
+
+      <h2>4. 多标签终端</h2>
+      <ul>
+        <li>每个标签页是一条独立的 SSH 会话，可以在多台主机之间并行操作；</li>
+        <li>shell 正常 <code>exit</code> 后会话结束，不会自动重连；</li>
+        <li>网络断开导致的掉线会标记为「连接断开」，可在主机设置中开启自动重连。</li>
+      </ul>
+      <p>交互终端基于协议级 SSH 实现（不调用系统 <code>ssh</code> 命令），与 AI、MCP、监控、巡检、SFTP 复用同一套连接池，多通道并发互不阻塞。</p>
+
+      <h2>5. SFTP 文件传输</h2>
+      <p>选中主机打开文件面板，即可像本地文件管理器一样操作远端目录：</p>
+      <ul>
+        <li><b>上传 / 下载</b>：拖拽或选择文件，带进度与取消；冲突文件汇总为一次覆盖确认；</li>
+        <li><b>批量上传</b>：一次多选文件，最多 3 个并发通道，每条独立进度，可一键全部取消；</li>
+        <li><b>文件夹上传</b>：选择本地目录后按层级创建远端目录并批量上传，整目录共享进度与取消，单文件失败不中断；</li>
+        <li><b>安全防护</b>：上传树中解析到敏感路径的符号链接一律拒绝，避免把凭据目录意外传到服务器。</li>
+      </ul>
+
+      <h2>6. 内置文件编辑器</h2>
+      <p>双击文件行（或行内悬浮编辑按钮）即可在中间区域以标签页打开文件，支持常见语言语法高亮，<code>Ctrl/Cmd + S</code> 保存。值得了解的安全细节：</p>
+      <ul>
+        <li>保存采用「同目录临时文件 + rename」原子替换，并沿用原文件权限；</li>
+        <li>写入前校验文件 mtime，避免覆盖别人刚做的修改；</li>
+        <li>符号链接写入落到真实目标，不替换链接本身；</li>
+        <li>单文件上限 2 MiB，二进制或非 UTF-8 文件直接拒绝；</li>
+        <li><code>~/.ssh</code>、<code>/etc/sudoers</code>、<code>/etc/shadow</code>、cron、systemd、登录 shell 启动脚本等敏感路径需要二次确认，每次保存都会写入操作审计。</li>
+      </ul>
+
+      <h2>7. 下一步</h2>
+      <ul>
+        <li>让 AI 帮你运维：阅读 <a class="link" href="/docs/ai-agent/">AI Agent 配置与使用</a>；</li>
+        <li>把服务器交给 Claude / Cursor：阅读 <a class="link" href="/docs/mcp-server/">MCP 服务器接入</a>；</li>
+        <li>开启回车前的危险命令拦截：阅读 <a class="link" href="/docs/terminal-guard/">危险命令拦截</a>（默认关闭，需在侧边栏「终端防护」中启用）。</li>
+      </ul>
+
+      <nav class="pager" aria-label="上一篇 / 下一篇">
+        <a href="/docs/">
+          <span class="dir">← 上一篇</span>
+          <span class="name">文档中心</span>
+        </a>
+        <a class="next" href="/docs/ai-agent/">
+          <span class="dir">下一篇 →</span>
+          <span class="name">AI Agent 配置与使用</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/">官网</a>
+        <a href="/en/docs/ssh-quickstart/" hreflang="en" lang="en">English Docs</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

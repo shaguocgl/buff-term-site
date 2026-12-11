@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Server: Let Claude &amp; Cursor Operate Your SSH Servers | buffTerm Docs</title>
+  <meta name="description" content="Run buffTerm as a local MCP server for Claude Desktop and Cursor: Streamable HTTP + token auth on 127.0.0.1, read-only / confirm / allow-all permission modes, full tool set, config JSON and troubleshooting." />
+  <link rel="canonical" href="https://buffterm.com/en/docs/mcp-server/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/mcp-server/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/mcp-server/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/mcp-server/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="MCP Server: Let Claude &amp; Cursor Operate Your SSH Servers" />
+  <meta property="og:description" content="Local Streamable HTTP MCP server with token auth, three permission modes and a host-scoped tool set." />
+  <meta property="og:url" content="https://buffterm.com/en/docs/mcp-server/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "MCP Server: Let Claude & Cursor Operate Your SSH Servers",
+        "description": "Enabling buffTerm's MCP server, client configuration, tool set, permission modes and security design.",
+        "url": "https://buffterm.com/en/docs/mcp-server/",
+        "inLanguage": "en",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Docs", "item": "https://buffterm.com/en/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "MCP server", "item": "https://buffterm.com/en/docs/mcp-server/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/en/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="Main navigation">
+        <a href="/en/#features">Features</a>
+        <a href="/en/docs/" class="current">Docs</a>
+        <a href="/en/#changelog">Changelog</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/docs/mcp-server/" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">Getting started</p>
+      <nav aria-label="Docs navigation">
+        <a href="/en/docs/">Docs home</a>
+        <a href="/en/docs/ssh-quickstart/">SSH quick start</a>
+        <a href="/en/docs/ai-agent/">AI Agent</a>
+      </nav>
+      <p class="side-title">Core features</p>
+      <nav aria-label="Core feature docs">
+        <a href="/en/docs/mcp-server/" class="active" aria-current="page">MCP server</a>
+        <a href="/en/docs/terminal-guard/">Command guard</a>
+        <a href="/en/docs/inspection/">AI inspection</a>
+      </nav>
+      <p class="side-title">Reference</p>
+      <nav aria-label="Reference docs">
+        <a href="/en/docs/security/">Security &amp; privacy</a>
+        <a href="/en/docs/faq/">FAQ</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/en/docs/">Docs</a><span class="sep">/</span><span>MCP server</span>
+      </nav>
+      <h1>MCP Server: Hand Your Servers to Claude / Cursor</h1>
+      <p class="lede">buffTerm embeds a local MCP server: it exposes the SSH hosts you tick in the UI as standard MCP tools to external AI clients that speak Streamable HTTP. This page walks through enabling, configuring and verifying it.</p>
+      <p class="meta"><span>Applies to: v1.5.x</span><span>Transport: Streamable HTTP + JSON-RPC</span><span>Updated 2026-12-11</span></p>
+
+      <h2>1. How it works</h2>
+      <ul>
+        <li>External AI clients call <code>http://127.0.0.1:48123/mcp</code> (default port; a random port is used if it's taken) over <b>Streamable HTTP</b> (JSON-RPC 2.0);</li>
+        <li>Every request requires <code>Authorization: Bearer &lt;token&gt;</code>. The token is generated on first enable (64-bit hex), encrypted with AES-256-GCM at rest, and can be rotated or revoked at any time;</li>
+        <li>The server binds to <b>127.0.0.1</b> only — it never faces the network. External AI sees only the hosts you ticked;</li>
+        <li>Tool calls run through buffTerm's unified SSH pool (protocol-level SSH, no system <code>ssh</code> binary); output is sanitized and every call is audited.</li>
+      </ul>
+
+      <h2>2. Enable it in three steps</h2>
+      <ol class="steps">
+        <li><b>Tick hosts</b>: in the MCP panel, select the servers external AI may access (start with a test box).</li>
+        <li><b>Pick a permission mode and start</b>: read-only / confirm / allow-all (next section), then click “Start service”.</li>
+        <li><b>Copy the config</b>: the dialog generates the client JSON for you. Keep buffTerm running — the service lives with the app and resumes listening on startup if it was enabled.</li>
+      </ol>
+
+      <h2>3. Permission modes</h2>
+      <table>
+        <thead>
+          <tr><th>Mode</th><th>Command execution</th><th>File transfer</th><th>Best for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Read-only</td><td>Safe read-only commands only; everything else is denied</td><td>Uploads and downloads denied</td><td>Let external AI look before it leaps; smallest surface</td></tr>
+          <tr><td>Confirm</td><td>Anything not provably safe, sensitive paths and custom rules trigger an approval dialog inside buffTerm</td><td>Each transfer is confirmed (path, size, overwrite state)</td><td>Recommended default</td></tr>
+          <tr><td>Allow-all</td><td>Executes directly</td><td>Executes directly</td><td>Isolated test machines</td></tr>
+        </tbody>
+      </table>
+      <p>Approval prompts appear in the buffTerm window and wait up to 10 minutes; a denial is returned to the external AI as a tool error and recorded as <code>denied</code> in the audit log. Transfers <b>refuse to overwrite</b> existing files unless the caller explicitly passes <code>overwrite=true</code> (atomic replace).</p>
+
+      <h2>4. Client configuration</h2>
+      <p>The config JSON generated when the service starts looks like this (use the token shown in your app):</p>
+      <div class="code-block"><button class="copy" type="button"></button><pre><code>{
+  "mcpServers": {
+    "buffterm-ssh": {
+      "type": "http",
+      "url": "http://127.0.0.1:48123/mcp",
+      "headers": {
+        "Authorization": "Bearer &lt;your token&gt;"
+      }
+    }
+  }
+}</code></pre></div>
+
+      <h3>Claude Desktop</h3>
+      <p>Merge the JSON into <code>claude_desktop_config.json</code> (macOS: <code>~/Library/Application Support/Claude/</code>; Windows: <code>%APPDATA%\Claude\</code>), then fully quit and restart Claude. Recent versions support remote MCP servers natively; if yours only supports local stdio servers, bridge with <code>mcp-remote</code>:</p>
+      <div class="code-block"><button class="copy" type="button"></button><pre><code>{
+  "mcpServers": {
+    "buffterm-ssh": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote",
+        "http://127.0.0.1:48123/mcp",
+        "--header", "Authorization: Bearer &lt;your token&gt;"
+      ]
+    }
+  }
+}</code></pre></div>
+
+      <h3>Cursor</h3>
+      <p>Put the same structure in <code>.cursor/mcp.json</code> (project) or <code>~/.cursor/mcp.json</code> (global) — Cursor natively supports <code>url</code> plus <code>headers</code>. Confirm the server shows as connected under Settings → MCP.</p>
+
+      <h3>Other clients (Codex / Cline / Windsurf, etc.)</h3>
+      <p>Any client that supports remote MCP / Streamable HTTP can use the same JSON fields directly; stdio-only clients bridge through <code>mcp-remote</code>. Config file locations and field names follow each client's own docs.</p>
+      <div class="callout tip">
+        <b>Suggested rollout:</b> get the connection working in read-only mode first, then switch to confirm mode. You can also verify reachability with curl (section 6).
+      </div>
+
+      <h2>5. Tool set</h2>
+      <p>Every tool locates a host via the <code>host</code> argument, matched by id, name or address. Hosts you didn't tick are refused.</p>
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Arguments</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>list_hosts</code></td><td>—</td><td>Returns only hosts ticked when the service was enabled</td></tr>
+          <tr><td><code>exec_command</code></td><td>host, command, timeout_secs?</td><td>Run a command (subject to the permission mode)</td></tr>
+          <tr><td><code>read_file</code></td><td>host, path</td><td>Read a remote file</td></tr>
+          <tr><td><code>list_dir</code></td><td>host, path?</td><td>List a remote directory</td></tr>
+          <tr><td><code>resource_usage</code></td><td>host</td><td>Disk / memory / load / top processes</td></tr>
+          <tr><td><code>upload_file</code></td><td>host, local_path, remote_path, overwrite?</td><td>Local → server over SFTP, atomic, 2 GiB per-file cap</td></tr>
+          <tr><td><code>download_file</code></td><td>host, remote_path, local_path, overwrite?</td><td>Server → local over SFTP, atomic, 2 GiB per-file cap</td></tr>
+        </tbody>
+      </table>
+      <p>External AI does not depend on a “currently connected host” — each call connects or reuses a pooled connection on demand. On the same host, AI, MCP, monitoring and SFTP channels run concurrently without blocking each other.</p>
+
+      <h2>6. Verify and troubleshoot</h2>
+      <p>Check the service directly, without any AI client:</p>
+      <div class="code-block"><button class="copy" type="button"></button><pre><code>curl -s http://127.0.0.1:48123/mcp \
+  -H "Authorization: Bearer &lt;your token&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</code></pre></div>
+      <table>
+        <thead>
+          <tr><th>Symptom</th><th>Cause and fix</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>401 response</td><td>Token mismatch: copy the latest token from the MCP panel. Rotating invalidates the old token immediately, so update every client.</td></tr>
+          <tr><td>“Not authorized for the MCP service”</td><td>Host not ticked: select it in the panel and save.</td></tr>
+          <tr><td>Client can't connect</td><td>Make sure buffTerm is running and the service is started. If the default port is busy a random one is used — trust the URL shown in the UI.</td></tr>
+          <tr><td>Confirm-mode calls hang</td><td>The approval dialog is inside the buffTerm window and times out after 10 minutes (denied).</td></tr>
+          <tr><td>Upload / download denied</td><td>Read-only mode forbids transfers; existing targets need explicit overwrite=true; paths like <code>.ssh</code>, <code>.aws</code>, <code>.gnupg</code> are always refused.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>7. Security notes</h2>
+      <ul>
+        <li>Treat the token like a password: never commit it or paste it in screenshots. Rotate immediately if leaked;</li>
+        <li>Tick only the hosts that must be exposed; evaluate production databases and bastions separately;</li>
+        <li>External calls are audited too (source marked as MCP); review them in the audit panel;</li>
+        <li>The server listens on 127.0.0.1 only — never port-forward it onto a LAN or the public internet.</li>
+      </ul>
+
+      <nav class="pager" aria-label="Previous / next">
+        <a href="/en/docs/ai-agent/">
+          <span class="dir">← Previous</span>
+          <span class="name">AI Agent setup &amp; usage</span>
+        </a>
+        <a class="next" href="/en/docs/terminal-guard/">
+          <span class="dir">Next →</span>
+          <span class="name">Command guard</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/en/">Website</a>
+        <a href="/docs/mcp-server/" hreflang="zh-CN" lang="zh-CN">中文文档</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

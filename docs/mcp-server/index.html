@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP 服务器接入教程：让 Claude / Cursor 操作你的 SSH 服务器 | buffTerm 文档</title>
+  <meta name="description" content="把 buffTerm 作为 MCP 服务器接入 Claude Desktop、Cursor 等 AI 客户端：Streamable HTTP + token 认证，仅监听本机，只读 / 管控 / 全部放行三档权限，附配置 JSON、工具集与排障方法。" />
+  <link rel="canonical" href="https://buffterm.com/docs/mcp-server/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/mcp-server/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/mcp-server/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/mcp-server/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="MCP 服务器接入教程：让 Claude / Cursor 操作你的 SSH 服务器" />
+  <meta property="og:description" content="Streamable HTTP + token 认证的本机 MCP 服务，把勾选的服务器能力开放给外部 AI，含完整配置示例。" />
+  <meta property="og:url" content="https://buffterm.com/docs/mcp-server/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "MCP 服务器接入教程：让 Claude / Cursor 操作你的 SSH 服务器",
+        "description": "buffTerm 对外 MCP 服务的开启、客户端配置、工具集、权限模式与安全设计。",
+        "url": "https://buffterm.com/docs/mcp-server/",
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "文档", "item": "https://buffterm.com/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "MCP 服务器接入", "item": "https://buffterm.com/docs/mcp-server/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="主导航">
+        <a href="/#features">功能</a>
+        <a href="/docs/" class="current">文档</a>
+        <a href="/#changelog">更新日志</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/en/docs/mcp-server/" hreflang="en" lang="en">EN</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">下载</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">入门</p>
+      <nav aria-label="文档导航">
+        <a href="/docs/">文档中心</a>
+        <a href="/docs/ssh-quickstart/">SSH 快速上手</a>
+        <a href="/docs/ai-agent/">AI Agent 使用</a>
+      </nav>
+      <p class="side-title">核心功能</p>
+      <nav aria-label="核心功能文档">
+        <a href="/docs/mcp-server/" class="active" aria-current="page">MCP 服务器接入</a>
+        <a href="/docs/terminal-guard/">危险命令拦截</a>
+        <a href="/docs/inspection/">AI 巡检与整改</a>
+      </nav>
+      <p class="side-title">参考</p>
+      <nav aria-label="参考文档">
+        <a href="/docs/security/">安全与隐私</a>
+        <a href="/docs/faq/">常见问题</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/docs/">文档</a><span class="sep">/</span><span>MCP 服务器接入</span>
+      </nav>
+      <h1>MCP 服务器接入：把服务器交给 Claude / Cursor</h1>
+      <p class="lede">buffTerm 内置一个本机 MCP 服务器：把你勾选的 SSH 主机以标准 MCP 工具的形式，开放给支持 Streamable HTTP 的外部 AI 客户端。本文从开启到验证完整说明。</p>
+      <p class="meta"><span>适用版本：v1.5.x</span><span>协议：Streamable HTTP + JSON-RPC</span><span>更新于 2026-12-11</span></p>
+
+      <h2>1. 它是怎么工作的</h2>
+      <ul>
+        <li>外部 AI 客户端通过 <b>Streamable HTTP</b>（JSON-RPC 2.0）调用 <code>http://127.0.0.1:48123/mcp</code>（默认端口，被占用时自动改用随机端口）；</li>
+        <li>所有请求都要求 <code>Authorization: Bearer &lt;token&gt;</code> 认证；token 首次启用时随机生成（64 位 hex），AES-256-GCM 加密保存在本机，可随时轮换或吊销；</li>
+        <li>服务只监听 <b>127.0.0.1</b>，不暴露到公网；外部 AI 只看到你在界面里勾选的主机；</li>
+        <li>工具调用通过 buffTerm 的统一 SSH 连接池执行（协议级 SSH，不调用系统 <code>ssh</code>），输出统一脱敏并写入操作审计。</li>
+      </ul>
+
+      <h2>2. 三步开启服务</h2>
+      <ol class="steps">
+        <li><b>勾选主机</b>：在 MCP 服务面板中勾选允许外部 AI 访问的服务器（可以只勾测试机）。</li>
+        <li><b>选择权限模式并启动</b>：选择只读 / 管控 / 全部放行（见下节），点击「启动服务」。</li>
+        <li><b>复制配置</b>：启动后弹窗会自动生成客户端配置 JSON，一键复制到你的 AI 客户端。buffTerm 需要保持运行，服务随应用生命周期存在（应用启动时若曾启用会自动恢复监听）。</li>
+      </ol>
+
+      <h2>3. 权限模式</h2>
+      <table>
+        <thead>
+          <tr><th>模式</th><th>命令执行</th><th>文件读写</th><th>适合场景</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>只读</td><td>仅安全只读命令，其余拒绝</td><td>上传 / 下载均拒绝</td><td>让外部 AI 先「看」再决定，最大收敛面</td></tr>
+          <tr><td>管控</td><td>非安全只读命令、敏感路径或自定义规则 → buffTerm 内弹窗审批</td><td>每次传输都确认（展示路径、大小与覆盖状态）</td><td>默认推荐</td></tr>
+          <tr><td>全部放行</td><td>直接执行</td><td>直接执行</td><td>隔离测试机</td></tr>
+        </tbody>
+      </table>
+      <p>审批弹窗出现在 buffTerm 窗口内，等待上限 10 分钟；拒绝会以工具错误返回给外部 AI，并写入 <code>denied</code> 审计。文件传输默认 <b>拒绝覆盖</b>已存在的目标文件，外部 AI 显式传 <code>overwrite=true</code> 才会原子替换。</p>
+
+      <h2>4. 客户端配置示例</h2>
+      <p>buffTerm 启动服务后生成的配置格式如下（token 以界面实际生成的为准）：</p>
+      <div class="code-block"><button class="copy" type="button"></button><pre><code>{
+  "mcpServers": {
+    "buffterm-ssh": {
+      "type": "http",
+      "url": "http://127.0.0.1:48123/mcp",
+      "headers": {
+        "Authorization": "Bearer &lt;你的 token&gt;"
+      }
+    }
+  }
+}</code></pre></div>
+
+      <h3>Claude Desktop</h3>
+      <p>把上面的 JSON 合并进 <code>claude_desktop_config.json</code>（macOS：<code>~/Library/Application Support/Claude/</code>；Windows：<code>%APPDATA%\Claude\</code>），完全退出并重启 Claude。较新版本已支持远程 MCP 服务；若你的版本只支持本地 stdio 服务，可用 <code>mcp-remote</code> 桥接：</p>
+      <div class="code-block"><button class="copy" type="button"></button><pre><code>{
+  "mcpServers": {
+    "buffterm-ssh": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote",
+        "http://127.0.0.1:48123/mcp",
+        "--header", "Authorization: Bearer &lt;你的 token&gt;"
+      ]
+    }
+  }
+}</code></pre></div>
+
+      <h3>Cursor</h3>
+      <p>在项目内 <code>.cursor/mcp.json</code> 或全局 <code>~/.cursor/mcp.json</code> 中写入与 buffTerm 生成的相同结构（Cursor 原生支持 <code>url</code> + <code>headers</code>），然后在 Settings → MCP 中确认服务已连接。</p>
+
+      <h3>其他客户端（Codex / Cline / Windsurf 等）</h3>
+      <p>凡是支持「远程 MCP / Streamable HTTP」的客户端，直接使用上面的 JSON 字段即可；仅支持 stdio 的客户端用 <code>mcp-remote</code> 桥接。各客户端配置文件的位置与字段名以其官方文档为准。</p>
+      <div class="callout tip">
+        <b>建议：</b>先用只读模式跑通链路，再切到管控模式。排查连通性时也可以直接 curl 验证（见第 6 节）。
+      </div>
+
+      <h2>5. 工具集</h2>
+      <p>所有工具都以 <code>host</code> 参数定位主机，支持 id / 名称 / 地址三种匹配；未勾选的主机一律拒绝。</p>
+      <table>
+        <thead>
+          <tr><th>工具</th><th>参数</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>list_hosts</code></td><td>—</td><td>只返回服务启用时勾选的主机</td></tr>
+          <tr><td><code>exec_command</code></td><td>host, command, timeout_secs?</td><td>执行命令（受权限模式约束）</td></tr>
+          <tr><td><code>read_file</code></td><td>host, path</td><td>读取远端文件</td></tr>
+          <tr><td><code>list_dir</code></td><td>host, path?</td><td>列出远端目录</td></tr>
+          <tr><td><code>resource_usage</code></td><td>host</td><td>磁盘 / 内存 / 负载 / TOP 进程</td></tr>
+          <tr><td><code>upload_file</code></td><td>host, local_path, remote_path, overwrite?</td><td>本机 → 服务器，SFTP 原子替换，单文件 2 GiB 上限</td></tr>
+          <tr><td><code>download_file</code></td><td>host, remote_path, local_path, overwrite?</td><td>服务器 → 本机，原子下载，单文件 2 GiB 上限</td></tr>
+        </tbody>
+      </table>
+      <p>外部 AI 不依赖「当前已连接的主机」，每次调用按需通过连接池建立 / 复用连接；同一主机上 AI、MCP、监控、SFTP 通道并发互不阻塞。</p>
+
+      <h2>6. 验证与排障</h2>
+      <p>不经过 AI 客户端，先用 curl 确认服务在线：</p>
+      <div class="code-block"><button class="copy" type="button"></button><pre><code>curl -s http://127.0.0.1:48123/mcp \
+  -H "Authorization: Bearer &lt;你的 token&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</code></pre></div>
+      <table>
+        <thead>
+          <tr><th>现象</th><th>原因与处理</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>返回 401</td><td>token 不匹配：在 MCP 面板复制最新 token；轮换后旧 token 立即失效，需要更新所有客户端配置</td></tr>
+          <tr><td>提示「未授权给 MCP 服务」</td><td>主机未勾选：回到面板勾选并保存</td></tr>
+          <tr><td>客户端显示连接失败</td><td>确认 buffTerm 正在运行且服务已启动；端口被占用时会自动随机，以界面显示的 URL 为准</td></tr>
+          <tr><td>管控模式下调用一直等待</td><td>审批弹窗在 buffTerm 窗口内，10 分钟未操作按拒绝处理</td></tr>
+          <tr><td>上传 / 下载被拒绝</td><td>只读模式不允许传输；目标已存在时需显式 overwrite=true；<code>.ssh</code>、<code>.aws</code>、<code>.gnupg</code> 等敏感路径始终拒绝</td></tr>
+        </tbody>
+      </table>
+
+      <h2>7. 安全建议</h2>
+      <ul>
+        <li>token 等同密码：不要写进公开仓库或截图，怀疑泄露时立即「轮换 token」；</li>
+        <li>只勾选确实需要暴露的主机，生产库、跳板机单独评估；</li>
+        <li>外部调用同样写审计（来源标记为 MCP），可在「操作审计」面板按时间核对；</li>
+        <li>服务仅监听 127.0.0.1，不要用端口转发把它暴露到局域网或公网。</li>
+      </ul>
+
+      <nav class="pager" aria-label="上一篇 / 下一篇">
+        <a href="/docs/ai-agent/">
+          <span class="dir">← 上一篇</span>
+          <span class="name">AI Agent 配置与使用</span>
+        </a>
+        <a class="next" href="/docs/terminal-guard/">
+          <span class="dir">下一篇 →</span>
+          <span class="name">危险命令拦截</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/">官网</a>
+        <a href="/en/docs/mcp-server/" hreflang="en" lang="en">English Docs</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

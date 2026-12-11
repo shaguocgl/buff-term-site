@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>危险命令拦截：回车前拦住 rm -rf 与 mkfs | buffTerm 文档</title>
+  <meta name="description" content="buffTerm 终端防护原理与规则说明：在回车前读取终端实际命令行并拦截 rm -rf、mkfs、dd、drop table、curl | sh 等高危命令，支持自定义规则、审批超时与审计，附覆盖场景与盲区。" />
+  <link rel="canonical" href="https://buffterm.com/docs/terminal-guard/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/terminal-guard/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/terminal-guard/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/terminal-guard/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="危险命令拦截：回车前拦住 rm -rf 与 mkfs" />
+  <meta property="og:description" content="终端防护的判定原理、预置规则类别、自定义规则与安全边界。" />
+  <meta property="og:url" content="https://buffterm.com/docs/terminal-guard/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "危险命令拦截：回车前拦住 rm -rf 与 mkfs",
+        "description": "buffTerm 终端防护的判定原理、预置规则、自定义规则与安全边界。",
+        "url": "https://buffterm.com/docs/terminal-guard/",
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "文档", "item": "https://buffterm.com/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "危险命令拦截", "item": "https://buffterm.com/docs/terminal-guard/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="主导航">
+        <a href="/#features">功能</a>
+        <a href="/docs/" class="current">文档</a>
+        <a href="/#changelog">更新日志</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/en/docs/terminal-guard/" hreflang="en" lang="en">EN</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">下载</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">入门</p>
+      <nav aria-label="文档导航">
+        <a href="/docs/">文档中心</a>
+        <a href="/docs/ssh-quickstart/">SSH 快速上手</a>
+        <a href="/docs/ai-agent/">AI Agent 使用</a>
+      </nav>
+      <p class="side-title">核心功能</p>
+      <nav aria-label="核心功能文档">
+        <a href="/docs/mcp-server/">MCP 服务器接入</a>
+        <a href="/docs/terminal-guard/" class="active" aria-current="page">危险命令拦截</a>
+        <a href="/docs/inspection/">AI 巡检与整改</a>
+      </nav>
+      <p class="side-title">参考</p>
+      <nav aria-label="参考文档">
+        <a href="/docs/security/">安全与隐私</a>
+        <a href="/docs/faq/">常见问题</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/docs/">文档</a><span class="sep">/</span><span>危险命令拦截</span>
+      </nav>
+      <h1>危险命令拦截：回车前拦住高危操作</h1>
+      <p class="lede">手滑敲下 <code>rm -rf</code>、粘贴了一段带 <code>mkfs</code> 的脚本、在错误的窗口里执行 <code>drop table</code>——buffTerm 的终端防护会在回车真正生效之前拦下它们，先给你看一眼再决定。</p>
+      <p class="meta"><span>适用版本：v1.5.x</span><span>默认状态：关闭，需手动启用</span><span>更新于 2026-12-11</span></p>
+
+      <h2>1. 定位：防误操作，不替代安全边界</h2>
+      <p>终端防护是<b>交互式行级防线</b>：拦截你自己在 buffTerm 终端里输入的命令，防止手滑和误粘贴，而不是对抗恶意软件。它不解析脚本、别名与函数，也<b>不能替代</b>最小权限账号、sudo 审计和备份策略。</p>
+
+      <h2>2. 判定原理：为什么补全后的命令也能拦住</h2>
+      <p>在交互终端里，补全、历史回放与光标编辑都由远端 shell（readline）完成——所以应用并不猜测你输入了什么，而是在按回车时<b>直接读取终端里最终显示的那一行命令</b>：</p>
+      <ol class="steps">
+        <li>你按下回车，buffTerm 读取终端当前光标行的完整命令（包含提示符与补全后的内容）；</li>
+        <li>剥离提示符后与规则做子串匹配；</li>
+        <li>命中规则：<b>扣住回车不发送</b>，弹窗展示命令与命中的规则，等待你选择；</li>
+        <li>批准 → 放行回车（命令已在远端输入缓冲中，无需重发）；取消 → 发送 Ctrl-U 清行，光标回到提示符。</li>
+      </ol>
+      <p>因此这几种常见情况都能正确判定：</p>
+      <ul>
+        <li><code>Tab</code> 补全出的路径与命令（弹窗显示的是补全后的完整命令）；</li>
+        <li><code>↑</code> 方向键回放出来的历史命令；</li>
+        <li>用 Ctrl-W / Ctrl-U / 退格编辑过的行；</li>
+        <li>以 <code>\</code> 结尾的续行（合并到下一行后再判定，跨行拼装也能识别）；</li>
+        <li>在 <code>vim</code> / <code>htop</code> / <code>less</code> 等全屏应用里，按键自动透传，不会把编辑内容误判为命令。</li>
+      </ul>
+
+      <h2>3. 预置规则覆盖哪些命令</h2>
+      <p>预置规则按类别覆盖常见的高危操作，首次建库时写入，可删改、也可一键恢复：</p>
+      <table>
+        <thead>
+          <tr><th>类别</th><th>示例</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>删除</td><td><code>rm -rf</code> 及递归删除变体</td></tr>
+          <tr><td>磁盘 / 分区</td><td><code>mkfs</code>、<code>fdisk</code>、<code>dd if=</code></td></tr>
+          <tr><td>关机 / 重启</td><td><code>shutdown</code>、<code>reboot</code></td></tr>
+          <tr><td>服务管理</td><td><code>systemctl stop</code> 等</td></tr>
+          <tr><td>防火墙</td><td><code>iptables</code> 相关操作</td></tr>
+          <tr><td>账户 / 权限</td><td><code>chmod -R</code>、账户修改类命令</td></tr>
+          <tr><td>数据库</td><td><code>drop table</code> / <code>drop database</code></td></tr>
+          <tr><td>强杀进程</td><td><code>kill -9</code></td></tr>
+          <tr><td>文件属性</td><td><code>chattr</code></td></tr>
+          <tr><td>Git 强推 / 硬重置</td><td><code>git push --force</code>、<code>git reset --hard</code></td></tr>
+          <tr><td>危险管道</td><td><code>curl | sh</code></td></tr>
+          <tr><td>覆盖系统文件</td><td><code>&gt; /etc/...</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>4. 启用与自定义</h2>
+      <ul>
+        <li><b>总开关</b>：终端防护默认关闭，在侧边栏「终端防护」中启用；</li>
+        <li><b>审批超时</b>：默认 60 秒，可调整；超时按取消处理（命令不执行）；</li>
+        <li><b>自定义规则</b>：子串匹配、不区分大小写，无需写正则或通配符。例如添加 <code>docker rm</code>、<code>truncate</code>、<code>flushall</code>；</li>
+        <li><b>恢复预置</b>：改乱了可以一键恢复默认规则清单；</li>
+        <li><b>审计</b>：每次命中与审批结果（批准 / 取消 / 超时）都会写入操作审计，来源标记为终端防护。</li>
+      </ul>
+      <div class="callout tip">
+        <b>规则怎么选：</b>规则是子串匹配，越短越容易误报。比如 <code>rm -rf</code> 比 <code>rm</code> 合适；<code>systemctl stop</code> 比 <code>systemctl</code> 合适。先观察一周审计里的命中记录，再微调规则表。
+      </div>
+
+      <h2>5. 与 AI、MCP 安全的关系</h2>
+      <p>三层防线各管各的，互不依赖：</p>
+      <ul>
+        <li><b>终端防护</b>：管你在终端里手动输入的命令（本文）；</li>
+        <li><b>AI 安全级别</b>：管 AI Agent 发起的工具调用，见 <a class="link" href="/docs/ai-agent/">AI Agent 使用</a>；</li>
+        <li><b>MCP 权限模式</b>：管外部 AI 客户端发起的调用，见 <a class="link" href="/docs/mcp-server/">MCP 服务器接入</a>。</li>
+      </ul>
+      <p>AI 与 MCP 的判定本身就是「默认拒绝」白名单策略，不依赖终端防护是否开启。</p>
+
+      <h2>6. 已知盲区</h2>
+      <ul>
+        <li>全屏编辑器的内部命令（如 vim 的 <code>:!cmd</code>）不在拦截范围；</li>
+        <li>不参与 readline 行编辑的 raw mode 程序内部的操作无法覆盖；</li>
+        <li>它只作用于 buffTerm 的交互终端——换成任意其他 SSH 客户端即可绕过，这也再次说明它防的是误操作而不是恶意行为。</li>
+      </ul>
+
+      <nav class="pager" aria-label="上一篇 / 下一篇">
+        <a href="/docs/mcp-server/">
+          <span class="dir">← 上一篇</span>
+          <span class="name">MCP 服务器接入</span>
+        </a>
+        <a class="next" href="/docs/inspection/">
+          <span class="dir">下一篇 →</span>
+          <span class="name">AI 巡检与整改</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/">官网</a>
+        <a href="/en/docs/terminal-guard/" hreflang="en" lang="en">English Docs</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

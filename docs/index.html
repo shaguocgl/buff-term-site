@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>文档中心 — buffTerm 教程与使用指南 | AI SSH 工具 · MCP 服务器</title>
+  <meta name="description" content="buffTerm 官方文档中心：SSH 快速上手、AI Agent 模型配置、MCP 服务器接入（Claude / Cursor）、危险命令拦截、AI 巡检与安全模型，覆盖 macOS 与 Windows 桌面端。" />
+  <link rel="canonical" href="https://buffterm.com/docs/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="buffTerm 文档中心 — 教程与使用指南" />
+  <meta property="og:description" content="SSH 快速上手、AI Agent 配置、MCP 服务器接入、危险命令拦截、AI 巡检与安全模型，一站在文档里看懂 buffTerm。" />
+  <meta property="og:url" content="https://buffterm.com/docs/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "name": "buffTerm 文档中心",
+        "url": "https://buffterm.com/docs/",
+        "inLanguage": "zh-CN",
+        "description": "buffTerm 官方教程与使用指南：SSH、AI Agent、MCP 服务器、危险命令拦截、AI 巡检与安全模型。"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://buffterm.com/" },
+          { "@type": "ListItem", "position": 2, "name": "文档", "item": "https://buffterm.com/docs/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="主导航">
+        <a href="/#features">功能</a>
+        <a href="/docs/" class="current">文档</a>
+        <a href="/#changelog">更新日志</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/en/docs/" hreflang="en" lang="en">EN</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">下载</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">入门</p>
+      <nav aria-label="文档导航">
+        <a href="/docs/" class="active" aria-current="page">文档中心</a>
+        <a href="/docs/ssh-quickstart/">SSH 快速上手</a>
+        <a href="/docs/ai-agent/">AI Agent 使用</a>
+      </nav>
+      <p class="side-title">核心功能</p>
+      <nav aria-label="核心功能文档">
+        <a href="/docs/mcp-server/">MCP 服务器接入</a>
+        <a href="/docs/terminal-guard/">危险命令拦截</a>
+        <a href="/docs/inspection/">AI 巡检与整改</a>
+      </nav>
+      <p class="side-title">参考</p>
+      <nav aria-label="参考文档">
+        <a href="/docs/security/">安全与隐私</a>
+        <a href="/docs/faq/">常见问题</a>
+      </nav>
+    </aside>
+
+    <article>
+      <div class="hero-docs">
+        <h1>文档中心</h1>
+        <p class="lede">从连接第一台服务器，到让 Claude、Cursor 通过 MCP 调用你的机器——按主题查找你需要的内容。</p>
+        <div class="quick">
+          <a href="/docs/ssh-quickstart/">5 分钟连上第一台主机 →</a>
+          <a href="/docs/mcp-server/">接入 Claude / Cursor →</a>
+          <a href="/docs/faq/">遇到问题？看排障 →</a>
+        </div>
+      </div>
+
+      <h2>全部教程</h2>
+      <div class="cards">
+        <a class="doc-card" href="/docs/ssh-quickstart/">
+          <span class="tag">入门 · 5 分钟</span>
+          <h3>SSH 快速上手</h3>
+          <p>安装、添加主机、密码与密钥登录、主机指纹校验、多标签终端、SFTP 与内置文件编辑器。</p>
+        </a>
+        <a class="doc-card" href="/docs/ai-agent/">
+          <span class="tag">核心功能</span>
+          <h3>AI Agent 配置与使用</h3>
+          <p>接入 DeepSeek / OpenAI / 通义 / Kimi / Ollama，三级安全审核与审批流，工具调用与上下文预算。</p>
+        </a>
+        <a class="doc-card" href="/docs/mcp-server/">
+          <span class="tag">核心功能 · MCP</span>
+          <h3>MCP 服务器接入</h3>
+          <p>把勾选的服务器暴露给 Claude Desktop、Cursor 等外部 AI，含配置示例、工具集与权限模式。</p>
+        </a>
+        <a class="doc-card" href="/docs/terminal-guard/">
+          <span class="tag">安全 · 终端</span>
+          <h3>危险命令拦截</h3>
+          <p>回车前拦截 <code>rm -rf</code>、<code>mkfs</code>、<code>drop table</code> 等高危命令，预置与自定义规则说明。</p>
+        </a>
+        <a class="doc-card" href="/docs/inspection/">
+          <span class="tag">核心功能 · AI</span>
+          <h3>AI 巡检与一键整改</h3>
+          <p>只读基线采集、木马/挖矿风险检查、Markdown 报告、整改步骤确认执行与邮件通知。</p>
+        </a>
+        <a class="doc-card" href="/docs/security/">
+          <span class="tag">参考 · 安全</span>
+          <h3>安全与隐私</h3>
+          <p>AES-256-GCM 凭据加密、系统钥匙串、数据流向说明、输出脱敏与操作审计。</p>
+        </a>
+        <a class="doc-card" href="/docs/faq/">
+          <span class="tag">参考 · 排障</span>
+          <h3>常见问题</h3>
+          <p>安装被系统拦截、钥匙串弹窗、模型 API 报错、MCP 401、端口占用等常见问题处理。</p>
+        </a>
+        <a class="doc-card" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">
+          <span class="tag">社区</span>
+          <h3>GitHub 仓库</h3>
+          <p>源码、Releases 与 Issue 反馈。文档没有覆盖的问题，欢迎直接在仓库提问。</p>
+        </a>
+      </div>
+
+      <h2>推荐阅读顺序</h2>
+      <ol class="steps">
+        <li><b>先连上服务器</b>：按 <a class="link" href="/docs/ssh-quickstart/">SSH 快速上手</a> 完成安装与第一台主机连接。</li>
+        <li><b>再启用 AI</b>：参考 <a class="link" href="/docs/ai-agent/">AI Agent 使用</a> 配置模型平台与安全级别，体验自然语言运维。</li>
+        <li><b>接入外部 AI</b>：将 buffTerm 作为 <a class="link" href="/docs/mcp-server/">MCP 服务器</a> 接入 Claude、Cursor 等工具。</li>
+        <li><b>最后加固</b>：按 <a class="link" href="/docs/security/">安全与隐私</a> 理解加密、脱敏与审计机制，必要时收紧规则。</li>
+      </ol>
+
+      <div class="callout tip">
+        <b>提示：</b>buffTerm 所有安装包都从 GitHub Releases 发布；AI 能力需要你自行配置模型平台的 API Key，凭据始终加密保存在本机。
+      </div>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/">官网</a>
+        <a href="/en/docs/" hreflang="en" lang="en">English Docs</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>

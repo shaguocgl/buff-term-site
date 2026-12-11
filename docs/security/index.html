@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>安全与隐私：AES-256-GCM 凭据加密、脱敏与数据流向 | buffTerm 文档</title>
+  <meta name="description" content="buffTerm 安全模型说明：SSH 密码、私钥口令、API Key 与 MCP token 使用 AES-256-GCM 加密并仅存本机，主密钥在系统钥匙串；SHA-256 主机指纹校验、模型输出脱敏、操作审计与完整数据流向。" />
+  <link rel="canonical" href="https://buffterm.com/docs/security/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/security/" />
+  <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/security/" />
+  <link rel="alternate" hreflang="x-default" href="https://buffterm.com/docs/security/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="buffTerm" />
+  <meta property="og:title" content="安全与隐私：凭据加密、脱敏与数据流向" />
+  <meta property="og:description" content="本地加密存储、主机指纹校验、输出脱敏、操作审计与数据流向说明。" />
+  <meta property="og:url" content="https://buffterm.com/docs/security/" />
+  <meta property="og:image" content="https://buffterm.com/pic/og-cover.jpg" />
+  <link rel="icon" href="/pic/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/docs/docs.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "安全与隐私：AES-256-GCM 凭据加密、脱敏与数据流向",
+        "description": "buffTerm 凭据加密、主机指纹校验、输出脱敏、审计与数据流向说明。",
+        "url": "https://buffterm.com/docs/security/",
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "buffTerm" },
+        "publisher": { "@type": "Organization", "name": "buffTerm", "url": "https://buffterm.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "文档", "item": "https://buffterm.com/docs/" },
+          { "@type": "ListItem", "position": 2, "name": "安全与隐私", "item": "https://buffterm.com/docs/security/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/pic/logo.png" alt="buffTerm" width="256" height="256" />
+        <span>buff<span class="accent">Term</span></span>
+      </a>
+      <nav class="top-links" aria-label="主导航">
+        <a href="/#features">功能</a>
+        <a href="/docs/" class="current">文档</a>
+        <a href="/#changelog">更新日志</a>
+      </nav>
+      <div class="top-right">
+        <a class="ghost" href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a class="lang" href="/en/docs/security/" hreflang="en" lang="en">EN</a>
+        <a class="cta" href="https://github.com/shaguocgl/buff-term/releases/latest" target="_blank" rel="noopener">下载</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="main">
+    <aside class="side">
+      <p class="side-title">入门</p>
+      <nav aria-label="文档导航">
+        <a href="/docs/">文档中心</a>
+        <a href="/docs/ssh-quickstart/">SSH 快速上手</a>
+        <a href="/docs/ai-agent/">AI Agent 使用</a>
+      </nav>
+      <p class="side-title">核心功能</p>
+      <nav aria-label="核心功能文档">
+        <a href="/docs/mcp-server/">MCP 服务器接入</a>
+        <a href="/docs/terminal-guard/">危险命令拦截</a>
+        <a href="/docs/inspection/">AI 巡检与整改</a>
+      </nav>
+      <p class="side-title">参考</p>
+      <nav aria-label="参考文档">
+        <a href="/docs/security/" class="active" aria-current="page">安全与隐私</a>
+        <a href="/docs/faq/">常见问题</a>
+      </nav>
+    </aside>
+
+    <article>
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/docs/">文档</a><span class="sep">/</span><span>安全与隐私</span>
+      </nav>
+      <h1>安全与隐私</h1>
+      <p class="lede">buffTerm 的核心承诺很简单：配置、凭据与审计数据只存本机；只有你主动发起的 AI 对话与巡检内容，才会发送到你配置的模型平台。本文把机制讲清楚，包括边界。</p>
+      <p class="meta"><span>适用版本：v1.5.x</span><span>加密方案：AES-256-GCM</span><span>更新于 2026-12-11</span></p>
+
+      <h2>1. 数据存在哪里</h2>
+      <table>
+        <thead>
+          <tr><th>数据</th><th>位置</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>主机配置、AI 配置、规则</td><td>本机 SQLite</td><td>随应用本机存储，不上传</td></tr>
+          <tr><td>审计日志、巡检报告、历史指标</td><td>本机 SQLite</td><td>指标保留 90 天，审计可在面板清空</td></tr>
+          <tr><td>SSH 密码 / 私钥口令、AI API Key、MCP token、SMTP 密码</td><td>本机 SQLite（密文）</td><td>AES-256-GCM 加密，主密钥见下节</td></tr>
+          <tr><td>加密主密钥</td><td>系统钥匙串</td><td>macOS Keychain / Windows 凭据管理器，不写入磁盘明文</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. 凭据加密</h2>
+      <ul>
+        <li><b>算法</b>：AES-256-GCM，带完整性校验；每条凭据使用独立的随机 nonce，加密与解密全部在本机完成；</li>
+        <li><b>主密钥</b>：首次运行时随机生成 32 字节主密钥，写入系统钥匙串；应用只在需要时从钥匙串读取，用于解密凭据；</li>
+        <li><b>覆盖范围</b>：SSH 密码、私钥口令、AI API Key、MCP token、SMTP 密码统一走同一套加密存储，不存在「部分明文」的例外；</li>
+        <li><b>旧数据迁移</b>：历史版本中的明文 token 等数据，会在应用启动时自动迁移为密文存储。</li>
+      </ul>
+      <div class="callout">
+        <b>关于钥匙串弹窗：</b>未签名开发版首次访问钥匙串时，系统可能弹出一次授权提示——这是 macOS 的正常机制，用于确认应用可以读取主密钥，与凭据泄露无关。
+      </div>
+
+      <h2>3. SSH 侧的安全机制</h2>
+      <ul>
+        <li><b>协议级实现</b>：SSH / SFTP 由内置的 rust 实现完成，不调用系统 <code>ssh</code> / <code>sftp</code>，行为一致且可审计；</li>
+        <li><b>主机指纹校验</b>：首次连接展示 SHA-256 指纹并要求确认；已记录指纹发生变化时直接拒绝，同时显示新旧指纹；</li>
+        <li><b>私钥口令隔离</b>：私钥口令只用于本地解密私钥，不会发往服务器，也不会进入 AI 上下文；</li>
+        <li><b>认证能力</b>：密码、keyboard-interactive 回退、普通 / 加密私钥、Unix ssh-agent；RSA 自动协商 SHA-2 签名。</li>
+      </ul>
+
+      <h2>4. AI 与模型平台之间传了什么</h2>
+      <p>buffTerm 不提供云端账号，也不代理模型请求——应用直接调用你配置的模型平台（OpenAI 兼容接口）。进入 AI 上下文的内容只有：</p>
+      <ul>
+        <li>你的对话消息与 AI 的任务计划；</li>
+        <li>工具调用结果，例如命令的 stdout / stderr、文件内容、资源快照——<b>发送前会做敏感信息脱敏</b>（AK/SK、密钥、口令、私钥块等模式过滤）并截断超长输出；</li>
+        <li>巡检采集的只读基线数据（仅在你发起巡检时）。</li>
+      </ul>
+      <p><b>不会发送</b>：SSH 密码、私钥口令、API Key、MCP token、SMTP 密码、钥匙串内容。</p>
+      <div class="callout warn">
+        <b>请注意：</b>命令输出与文件内容属于业务数据，脱敏只能降低、不能消除敏感信息进入模型平台的可能。对数据合规要求高的服务器，建议使用本地 Ollama 等自托管模型，或在 AI 会话中避免读取敏感文件。
+      </div>
+
+      <h2>5. 完整数据流向</h2>
+      <table>
+        <thead>
+          <tr><th>动作</th><th>数据流向</th><th>触发条件</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>AI 对话 / 巡检 / 值守快诊</td><td>你配置的模型平台</td><td>你主动发起或启用相应功能</td></tr>
+          <tr><td>MCP 服务</td><td>仅本机回环（127.0.0.1）</td><td>你启动服务并配置外部客户端</td></tr>
+          <tr><td>更新检查</td><td>GitHub</td><td>应用启动时检查新版本</td></tr>
+          <tr><td>公网 IP / 归属地显示</td><td>公共地理服务</td><td>打开监控面板查看 IP 信息时</td></tr>
+          <tr><td>巡检 / 整改通知</td><td>你配置的 SMTP 或群机器人 Webhook</td><td>你启用通知并触发对应事件</td></tr>
+          <tr><td>配置、凭据、审计、报告</td><td>仅本机</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <h2>6. 操作审计</h2>
+      <p>所有敏感动作都会留下审计记录，统一在「操作审计」面板查看（最近 1000 条）：</p>
+      <ul>
+        <li>记录内容：时间、会话、主机、工具、操作来源（AI Agent / 终端防护 / MCP / 整改）、命令摘要、安全级别、审批方式（自动 / 批准 / 拒绝）、执行状态、结果摘要与耗时；</li>
+        <li>覆盖范围：AI 工具调用、终端拦截审批、MCP 外部调用、整改执行、文件编辑器保存；</li>
+        <li>可清空：清空操作有二次确认，清空后不可恢复。</li>
+      </ul>
+
+      <h2>7. 安全边界（请如实理解）</h2>
+      <ul>
+        <li>buffTerm 保护的是「凭据不以明文落盘」与「敏感操作可审批、可审计」，<b>不是</b>对抗本机管理员或已失陷设备的方案；</li>
+        <li>终端危险命令拦截是防误操作的交互式防线，不解析脚本 / 别名 / 函数；AI 与 MCP 的安全级别才是默认拒绝的权限边界；</li>
+        <li>安装包暂未做代码签名与公证，首次打开的系统提示属预期行为；请从官方 GitHub Releases 下载，不要使用来路不明的安装包；</li>
+        <li>AI 生成的命令与整改步骤可能出错——执行前请审阅，生产环境保持审批开启。</li>
+      </ul>
+
+      <nav class="pager" aria-label="上一篇 / 下一篇">
+        <a href="/docs/inspection/">
+          <span class="dir">← 上一篇</span>
+          <span class="name">AI 巡检与整改</span>
+        </a>
+        <a class="next" href="/docs/faq/">
+          <span class="dir">下一篇 →</span>
+          <span class="name">常见问题</span>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="brand"><img src="/pic/logo.png" alt="buffTerm" width="256" height="256" loading="lazy" /> buff<span class="accent">Term</span></p>
+      <div class="footer-links">
+        <a href="https://github.com/shaguocgl/buff-term" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/shaguocgl/buff-term/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="/">官网</a>
+        <a href="/en/docs/security/" hreflang="en" lang="en">English Docs</a>
+      </div>
+      <p>© 2026 buffTerm · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="/docs/docs.js"></script>
+</body>
+</html>
