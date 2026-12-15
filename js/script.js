@@ -16,7 +16,7 @@
         phrases: [
           'SSH terminal\u00A0· dangerous-command blocking\u00A0· AI inspection\u00A0· MCP\u00A0server',
           'Describe the task — the AI does the ops',
-          'Bilingual UI · credentials encrypted locally',
+          '11-language UI · credentials encrypted locally',
         ],
         imagesSuffix: (n) => n + ' images',
         imageLabel: (i) => 'Image ' + i,
@@ -33,7 +33,7 @@
         phrases: [
           'SSH 终端\u00A0· 危险命令拦截\u00A0· AI 巡检整改\u00A0· MCP\u00A0服务',
           '自然语言让 AI 帮你运维服务器',
-          '中英双语界面 · 凭据本地加密',
+          '11 种界面语言 · 凭据本地加密',
         ],
         imagesSuffix: (n) => n + ' 图',
         imageLabel: (i) => '第 ' + i + ' 张',
@@ -346,7 +346,7 @@
 
   /* ---------- 最新版本 / 更新日志 ---------- */
   const RELEASES_API = 'https://api.github.com/repos/shaguocgl/buff-term/releases?per_page=3';
-  const RELEASES_CACHE_KEY = 'buffterm-releases-v13';
+  const RELEASES_CACHE_KEY = 'buffterm-releases-v14';
   const RELEASES_CACHE_TTL = 60 * 60 * 1000;
 
   function readReleaseCache() {

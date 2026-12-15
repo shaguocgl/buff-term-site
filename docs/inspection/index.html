@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AI 巡检与一键整改：只读体检 + 确认执行 | buffTerm 文档</title>
-  <meta name="description" content="buffTerm AI 巡检教程：只读命令白名单采集基线，生成含木马 / 挖矿风险的中英文 Markdown 报告；确认后自动执行整改步骤，支持编辑、失败重试、邮件通知与全程审计。" />
+  <meta name="description" content="buffTerm AI 巡检教程：只读命令白名单采集基线，生成含木马 / 挖矿风险、跟随界面语言的 Markdown 报告；确认后自动执行整改步骤，支持编辑、失败重试、邮件通知与全程审计。" />
   <link rel="canonical" href="https://buffterm.com/docs/inspection/" />
   <link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/inspection/" />
   <link rel="alternate" hreflang="en" href="https://buffterm.com/en/docs/inspection/" />
@@ -92,12 +92,12 @@
       </nav>
       <h1>AI 巡检与一键整改</h1>
       <p class="lede">给服务器做一次「体检」：只读采集基线 → AI 生成报告 → 你确认整改步骤 → 自动执行并留痕。整个过程不需要你手写任何巡检脚本。</p>
-      <p class="meta"><span>适用版本：v1.5.x</span><span>采集方式：只读白名单</span><span>更新于 2026-12-11</span></p>
+      <p class="meta"><span>适用版本：v1.5.x</span><span>采集方式：只读白名单</span><span>更新于 2026-12-15</span></p>
 
       <h2>1. 巡检是怎么跑的</h2>
       <ul>
         <li><b>只读采集</b>：巡检命令来自内置的只读白名单（动态生成、最小化），不在白名单内的命令一律拒绝，巡检过程不会修改服务器；</li>
-        <li><b>AI 分析</b>：采集结果交给已配置的模型平台分析，生成 Markdown 格式报告，语言随界面（中文 / 英文）；</li>
+        <li><b>AI 分析</b>：采集结果交给已配置的模型平台分析，生成 Markdown 格式报告，语言随界面（支持 11 种界面语言）；</li>
         <li><b>报告归档</b>：报告保存在本机，可回看历史结果；巡检与整改过程都会写入操作审计。</li>
       </ul>
 
