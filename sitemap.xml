@@ -4,7 +4,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://buffterm.com/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/"/>
@@ -29,7 +29,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/en/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/"/>
@@ -54,7 +54,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/docs/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/"/>
@@ -63,7 +63,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/en/docs/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/"/>
@@ -72,7 +72,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/docs/mcp-server/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/mcp-server/"/>
@@ -81,7 +81,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/en/docs/mcp-server/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/mcp-server/"/>
@@ -90,7 +90,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/docs/ssh-quickstart/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/ssh-quickstart/"/>
@@ -99,7 +99,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/en/docs/ssh-quickstart/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/ssh-quickstart/"/>
@@ -108,7 +108,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/docs/ai-agent/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/ai-agent/"/>
@@ -117,7 +117,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/en/docs/ai-agent/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/ai-agent/"/>
@@ -126,7 +126,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/docs/terminal-guard/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/terminal-guard/"/>
@@ -135,7 +135,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/en/docs/terminal-guard/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/terminal-guard/"/>
@@ -144,7 +144,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/docs/inspection/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/inspection/"/>
@@ -153,7 +153,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/en/docs/inspection/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/inspection/"/>
@@ -162,7 +162,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/docs/security/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/security/"/>
@@ -171,7 +171,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/en/docs/security/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/security/"/>
@@ -180,7 +180,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/docs/faq/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/faq/"/>
@@ -189,7 +189,7 @@
   </url>
   <url>
     <loc>https://buffterm.com/en/docs/faq/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://buffterm.com/docs/faq/"/>
